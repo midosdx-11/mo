@@ -4,7 +4,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>var Q=new URLSearchParams(location.search),CID=Q.get('c')||'main';if(Q.get('embed'))document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('embed')});</script>
 <script src="config.js"></script><script src="gas-bridge.js"></script>
-<style>body.embed .top{display:none!important}body.embed{padding-top:6px!important}</style>
+<style>body.embed .brand,body.embed #skb,body.embed #th{display:none!important}body.embed .top{justify-content:flex-end;margin-bottom:6px}body.embed{padding-top:6px!important}</style>
 <base target="_top">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -85,6 +85,7 @@ tr.cr td:first-child{border-right:4px solid var(--warn)}
 .md h3{font-size:1rem;font-weight:600;margin-bottom:12px}
 .opt{display:flex;align-items:center;gap:10px;padding:9px 13px;border:1.5px solid var(--bd);border-radius:calc(var(--r)*.6);cursor:pointer;margin-bottom:7px;font-size:.84rem;font-weight:500;background:var(--soft)}
 .opt.on{border-color:var(--ac);background:var(--alt)}.opt span{flex:1}
+.cid{color:var(--tx2);font-weight:400;font-size:.74rem}
 .msg{padding:30px;color:var(--mu);font-size:.85rem;text-align:center}
 @media (max-width:640px){.versus,.pick{grid-template-columns:1fr}.vs{margin:-4px auto}}
 .ld{position:fixed;inset:0;background:rgba(8,16,24,.55);backdrop-filter:blur(4px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:90;color:#fff;font-weight:500;font-size:.9rem}
@@ -209,6 +210,7 @@ tr.cr td:first-child{border-right:4px solid var(--warn)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
 <div class="top">
@@ -239,7 +241,7 @@ tr.cr td:first-child{border-right:4px solid var(--warn)}
     <div class="frow" style="margin:10px 0 0;justify-content:space-between"><span class="nt" id="bhint" style="margin:0"></span><button class="btn g2 bbtn" id="bwin">👁️ اظهر النسبة</button></div>
     <div id="wdet" class="hide"><div id="lead" style="margin-top:8px;font-size:.76rem;color:var(--tx2)"></div><div class="infl" id="infl"></div><div class="nt">النسبة محسوبة من الفارق الحالي + توقع اللعيبة الباقيين (xG/xA، احتمال اللعب، الكلين شيت، الماتشات المتبقية) مش من النتيجة بس.</div></div></div>
   
-<div class="acts"><button class="btn gold" id="bcap">👑 تعديل الكابتن</button><button class="btn g2" id="brf">🔄 تحديث النتائج</button><button class="btn shot" id="bshot">📸 حمل صورة</button><label class="chk"><input type="checkbox" id="wb1"> خلفية بيضاء</label><button class="btn wp" id="bwp">🏹 صورة الأسلحة</button><label class="chk"><input type="checkbox" id="wb2"> خلفية بيضاء</label><button class="btn xl" id="bxl">🟩 Excel</button></div>
+<div class="acts"><button class="btn gold" id="bcap">👑 تعديل الكابتن</button><button class="btn g2" id="brf">🔄 تحديث النتائج</button><button class="btn shot" id="bshot">📸 حمل صورة</button><label class="chk"><input type="checkbox" id="wb1"> خلفية بيضاء</label><button class="btn wp" id="bwp">🏹 صورة الأسلحة</button><label class="chk"><input type="checkbox" id="wb2"> خلفية بيضاء</label><button class="btn xl" id="bxl">🟩 Excel</button><button class="btn" id="bwa">💬 شير النتيجة نص</button><button class="btn g2" id="bwc">📋 نسخ النص</button><button class="btn shot" id="ball">🗂️ كل الصفحات صور</button></div>
 
   <div class="tabs" id="tabs">
     <button class="on" data-t="c">🤝 المشتركون</button><button data-t="a" id="ta">🏹 أسلحة الأول</button><button data-t="z" id="tz">🏹 أسلحة الثاني</button><button data-t="b">🪑 الدكة</button><button data-t="w">🔮 ماذا لو</button><button data-t="m">👥 الأعضاء</button>
@@ -275,11 +277,12 @@ tr.cr td:first-child{border-right:4px solid var(--warn)}
 <div class="toast" id="toast"></div>
 <div class="ld" id="ld"><div class="ring"></div><div id="ldt">جاري التحديث...</div><div class="ldbar"><i></i></div></div>
 <div class="ov" id="pm"><div class="card md pmd"><div class="ph"><h3 id="pt"></h3><button class="ib" id="pc">✕</button></div><div class="pstats" id="ps"></div><div id="pbody"></div></div></div>
-<div class="ov" id="im"><div class="card md" style="max-width:900px"><div class="ph"><h3>🖼️ معاينة الصورة</h3><button class="ib" id="imc">✕</button></div><div class="frow" id="imsty" style="justify-content:center;align-items:center;gap:8px"><button class="ib" id="imprev" title="السابق">→</button><select id="imsel" class="inp" style="max-width:260px;width:auto"></select><button class="ib" id="imnext" title="التالي">←</button></div><div class="im-b" id="imb"></div><div class="frow" style="margin-top:10px;justify-content:center"><button class="btn" id="imd">⬇️ تحميل الصورة</button></div></div></div>
+<div class="ov" id="im"><div class="card md" style="max-width:900px"><div class="ph"><h3>🖼️ معاينة الصورة</h3><button class="ib" id="imc">✕</button></div><div class="frow" id="imsty" style="justify-content:center;align-items:center;gap:8px"><button class="ib" id="imprev" title="السابق">→</button><select id="imsel" class="inp" style="max-width:260px;width:auto"></select><button class="ib" id="imnext" title="التالي">←</button></div><div class="im-b" id="imb"></div><div class="frow" style="margin-top:10px;justify-content:center"><button class="btn" id="imd">⬇️ تحميل</button><button class="btn" id="ims">📤 شير</button><button class="btn" id="imcp">📋 نسخ</button></div></div></div>
 <div class="ov" id="ov"><div class="card md">
   <h3>👑 اختيار كابتن كل فريق للجولة دي</h3>
   <div class="tabs" id="ctabs"><button class="on" data-c="1" id="cb1"></button><button data-c="2" id="cb2"></button></div>
   <div class="frow" id="mult"><span style="font-size:.78rem;font-weight:500;color:var(--tx2)">المضاعف:</span><span class="f on" data-m="2">👑 كابتن ×2</span><span class="f" data-m="3">🔥 تربل كابتن ×3</span></div>
+  <input class="inp" id="cq" placeholder="🔍 ابحث بالاسم أو الأيدي" autocomplete="off" style="margin-bottom:8px">
   <div id="copts"></div>
   <div class="frow" style="margin-top:10px"><button class="btn" id="cok">✅ تأكيد واحسب</button><button class="btn g2" id="cno">إلغاء</button></div>
 </div></div>
@@ -333,17 +336,18 @@ $('bcap').onclick=function(){
 };
 function openCap(p){
   prep=p;[1,2].forEach(function(i){var s=p['team'+i].saved||{mode:'auto',captainId:null,multiplier:2};cap[i]={mode:s.mode||'auto',captainId:s.captainId||null,multiplier:Number(s.multiplier)===3?3:2};var k=i===1?T1:T2;if(SH[k])cap[i]={mode:'shock',captainId:null,multiplier:SH[k]}});
-  $('cb1').textContent=iso(p.team1.name);$('cb2').textContent=iso(p.team2.name);ct=1;capDraw();$('ov').classList.add('show');
+  $('cb1').textContent=iso(p.team1.name);$('cb2').textContent=iso(p.team2.name);ct=1;$('cq').value='';capDraw();$('ov').classList.add('show');
 }
 function capDraw(){
   document.querySelectorAll('#ctabs button').forEach(function(b){b.classList.toggle('on',+b.dataset.c===ct)});
   var c=cap[ct],t=prep['team'+ct];
   document.querySelectorAll('#mult .f').forEach(function(f){f.classList.toggle('on',+f.dataset.m===c.multiplier)});
   var h=function(m,id,l){var on=c.mode===m&&(m!=='manual'||c.captainId===id);return '<div class="opt'+(on?' on':'')+'" data-m="'+m+'" data-id="'+esc(id||'')+'"><span>'+l+'</span>'+(on&&m!=='none'?(c.multiplier===3?'🔥':'')+(m==='auto'?'🎲':(m==='shock'?'🎭':'👑')):'')+'</div>'};
-  $('copts').innerHTML=h('shock',null,'🎭 هتخض الأول (يتكبتن أعلى صافي نقاط - مش بيتحفظ على الجولة)')+h('none',null,'بدون كابتن')+h('auto',null,'كابتن تلقائي 🎲 (أقل صافي نقاط)')+(t.members||[]).map(function(m){return h('manual',m.id,esc(m.name))}).join('');
+  $('copts').innerHTML=h('shock',null,'🎭 هتخض الأول (يتكبتن أعلى صافي نقاط - مش بيتحفظ على الجولة)')+h('none',null,'بدون كابتن')+h('auto',null,'كابتن تلقائي 🎲 (أقل صافي نقاط)')+(t.members||[]).filter(function(m){var q=($('cq').value||'').trim().toLowerCase();return!q||(String(m.name)+' '+m.id).toLowerCase().indexOf(q)>-1}).map(function(m){return h('manual',m.id,'<bdi>'+esc(m.name)+'</bdi> <bdi class="cid">('+esc(m.id)+')</bdi>')}).join('');
 }
 $('ctabs').onclick=function(e){var b=e.target.closest('button');if(b){ct=+b.dataset.c;capDraw()}};
 $('mult').onclick=function(e){var f=e.target.closest('.f');if(f&&cap[ct].mode!=='none'){cap[ct].multiplier=+f.dataset.m;capDraw()}};
+$('cq').oninput=function(){capDraw()};
 $('copts').onclick=function(e){var o=e.target.closest('.opt');if(!o)return;cap[ct].mode=o.dataset.m;cap[ct].captainId=o.dataset.id||null;capDraw()};
 $('cno').onclick=function(){$('ov').classList.remove('show')};
 $('cok').onclick=function(){
@@ -587,7 +591,7 @@ $('imprev').onclick=function(){setSty(xsty<=1?STY.length:xsty-1)};
 $('imnext').onclick=function(){setSty(xsty>=STY.length?1:xsty+1)};
 function runShot(build,name,white){shotCtx={build:build,name:name,white:white};imgName=name;$('im').classList.add('show');paintSty();renderShot()}
 function renderShot(){
-  var c=shotCtx;if(!c)return;
+  var c=shotCtx;if(!c)return;imgUrl='';
   $('imb').innerHTML='<div class="msg"><div class="ring sm"></div>جاري تجهيز الصورة...</div>';
   var w=c.build(),st=STY[xsty-1]||STY[0];w.className='xw';
   Object.keys(st.v).forEach(function(k){w.style.setProperty(k,st.v[k])});
@@ -628,6 +632,109 @@ $('bwp').onclick=function(){
   runShot(build,'أسلحة '+G.team1Name+' و '+G.team2Name+' - GW'+G.gameweek,$('wb2').checked);
 };
 $('imd').onclick=function(){if(!imgUrl)return;var a=document.createElement('a');a.href=imgUrl;a.download=imgName.replace(/[\\\/:*?"<>|\u2066\u2068\u2069]/g,'')+'.png';a.click()};
+function imgBlob(){
+  if(!imgUrl)return null;
+  try{var p=imgUrl.split(','),bin=atob(p[1]),n=bin.length,u=new Uint8Array(n);while(n--)u[n]=bin.charCodeAt(n);return new Blob([u],{type:'image/png'})}catch(e){return null}
+}
+function imgFname(){return imgName.replace(/[\\\/:*?"<>|\u2066\u2068\u2069]/g,'')+'.png'}
+$('ims').onclick=function(){
+  var b=imgBlob();if(!b){toast('الصورة لسه بتتجهز...');return}
+  var f=new File([b],imgFname(),{type:'image/png'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){
+    navigator.share({files:[f],title:imgName}).catch(function(e){if(e&&e.name==='AbortError')return;toast('الشير مش متاح هنا - اتحملت الصورة بدله');$('imd').click()});
+  }else{toast('الشير مش مدعوم في المتصفح ده - اتحملت الصورة بدله');$('imd').click()}
+};
+$('imcp').onclick=function(){
+  var b=imgBlob();if(!b){toast('الصورة لسه بتتجهز...');return}
+  if(navigator.clipboard&&window.ClipboardItem){
+    navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(function(){toast('✅ اتنسخت الصورة')}).catch(function(){toast('المتصفح منع النسخ - اضغط على الصورة مطولاً وانسخها')});
+  }else toast('النسخ مش مدعوم في المتصفح ده - اضغط على الصورة مطولاً');
+};
+
+/* ===== شير النتيجة كنص (واتساب) ===== */
+function waText(){
+  if(!G)return '';
+  var n1=G.team1Name,n2=G.team2Name,s1=$('s1').textContent,s2=$('s2').textContent,R='\u200F',L=[];
+  var P=function(x){L.push(R+x)};
+  P('⚽ *Game Of Fantasy* — GW '+G.gameweek);
+  P('*'+n1+'* ⚔️ *'+n2+'*');
+  L.push('');
+  [1,2].forEach(function(i){
+    var n=i===1?n1:n2,s=i===1?s1:s2,h=i===1?G.team1Hits:G.team2Hits,cn=($('c'+i).textContent||'').replace(/[\u2066\u2068\u2069]/g,'').trim();
+    P('🔹 *'+n+'*: *'+s+'* نقطة'+(h>0?' (سوالب -'+h+')':''));
+    if(cn)P(cn);
+    (G['team'+i+'Details']||[]).slice().sort(function(a,b){return b.net-a.net}).forEach(function(m,k){
+      P((k+1)+'. '+m.name+' — '+m.net+(m.hits?' ('+m.gross+' -'+m.hits+')':'')+(m.isCaptain?(m.multiplier>=3?' 🔥':' 👑'):''));
+    });
+    L.push('');
+  });
+  var d=(+s1)-(+s2);
+  if(!isNaN(d))P(d===0?'⚖️ تعادل':'🏆 الفارق: '+Math.abs(d)+' نقطة لصالح *'+(d>0?n1:n2)+'*');
+  return L.join('\n');
+}
+function copyText(t,silent){
+  var ok=function(){toast('✅ اتنسخ النص')},bad=function(){toast('تعذّر النسخ')};
+  var fb=function(){try{var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(a);a.select();var r=document.execCommand('copy');document.body.removeChild(a);r?ok():bad()}catch(e){bad()}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(fb);else fb();
+}
+function waOpen(t){
+  var w=null;try{w=window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}catch(e){}
+  if(!w){copyText(t);toast('اتنسخ النص - الصقه في واتساب')}
+}
+$('bwa').onclick=function(){
+  var t=waText();if(!t){alert('اعمل التحليل الأول.');return}
+  if(navigator.share){navigator.share({text:t}).catch(function(e){if(e&&e.name==='AbortError')return;waOpen(t)})}else waOpen(t);
+};
+$('bwc').onclick=function(){var t=waText();if(!t){alert('اعمل التحليل الأول.');return}copyText(t)};
+
+/* ===== تحميل كل الصفحات صور مرة واحدة ===== */
+function shotCv(build,white){
+  return new Promise(function(res,rej){
+    var w=build(),st=STY[xsty-1]||STY[0];w.className='xw';
+    Object.keys(st.v).forEach(function(k){w.style.setProperty(k,st.v[k])});
+    w.style.color=st.v['--tx'];if(st.dark)w.style.background=st.bg;
+    document.body.appendChild(w);
+    var bg=(white&&!st.dark)?'#ffffff':null,done=function(){if(w.parentNode)w.parentNode.removeChild(w)};
+    setTimeout(function(){html2canvas(w,{scale:2,backgroundColor:bg,useCORS:true}).then(function(cv){done();res(cv)}).catch(function(e){done();rej(e)})},80);
+  });
+}
+function allShots(){
+  var out=[];
+  [['c','اللاعبون المشتركون'],['a','أسلحة '+G.team1Name],['z','أسلحة '+G.team2Name],['b','غرفة الدكة']].forEach(function(x){
+    if((D[x[0]]||[]).length)out.push({name:x[1],build:function(){return mkWrap(xHead(x[1])+'<div class="tw">'+tblHtml(x[0])+'</div>'+xFoot())}});
+  });
+  if((G.team1Details||[]).length||(G.team2Details||[]).length)out.push({name:'أعضاء الفريقين',build:function(){return mkWrap(xHead('أعضاء الفريقين')+memBody()+xFoot())}});
+  if(WI&&WI.preds&&Object.keys(WI.preds).length)out.push({name:'ماذا لو',build:function(){var c=wiCalc();return mkWrap(xHead('ماذا لو')+'<div class="xrow">'+[[1,WI.b1+c.a,G.team1Name],[2,WI.b2+c.b,G.team2Name]].filter(function(x){return x[0]===1?WI.s1:WI.s2}).map(function(x){return '<div class="card xc" style="flex:1"><div class="a"><bdi>'+esc(x[2])+'</bdi></div><div class="b">'+x[1]+' نقطة</div></div>'}).join('')+'</div><div class="tw" style="margin-top:14px">'+wiTblHtml()+'</div>'+xFoot())}});
+  return out;
+}
+function saveBlob(b,name){var a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+$('ball').onclick=function(){
+  if(!G){alert('اعمل التحليل الأول.');return}
+  var list=allShots(),white=$('wb1').checked,files=[],i=0,btn=$('ball'),gw='GW'+G.gameweek,zn=(G.team1Name+' × '+G.team2Name+' - '+gw).replace(/[\\\/:*?"<>|\u2066\u2068\u2069]/g,'');
+  if(!list.length){toast('مفيش صفحات فيها بيانات');return}
+  btn.disabled=true;
+  var fin=function(){load(false);btn.disabled=false};
+  var clean=function(s){return s.replace(/[\\\/:*?"<>|\u2066\u2068\u2069]/g,'')};
+  function pack(){
+    if(!files.length){fin();toast('تعذّر إنشاء الصور');return}
+    load(true,'جاري تجميع الصور...');
+    Promise.all(files.map(function(f){return new Promise(function(r){f.cv.toBlob(function(b){f.blob=b;r()},'image/png')})})).then(function(){
+      if(window.JSZip){
+        var z=new JSZip();files.forEach(function(f){z.file(f.name+'.png',f.blob)});
+        z.generateAsync({type:'blob'}).then(function(b){saveBlob(b,zn+'.zip');fin();toast('✅ اتحمّل '+files.length+' صور في ملف واحد')}).catch(function(){fin();toast('تعذّر تجميع الملف')});
+      }else{
+        files.forEach(function(f,k){setTimeout(function(){saveBlob(f.blob,f.name+'.png')},k*500)});
+        fin();toast('✅ بيتحمّل '+files.length+' صور');
+      }
+    });
+  }
+  function step(){
+    if(i>=list.length){pack();return}
+    var it=list[i];load(true,'جاري تجهيز الصورة '+(i+1)+' من '+list.length+'...');
+    shotCv(it.build,white).then(function(cv){files.push({name:(files.length+1)+' - '+clean(it.name)+' - '+gw,cv:cv})}).catch(function(){}).then(function(){i++;step()});
+  }
+  step();
+};
 $('imc').onclick=function(){$('im').classList.remove('show')};
 $('bxl').onclick=function(){
   if(!G){alert('اعمل التحليل الأول.');return}
@@ -827,9 +934,11 @@ onTeamsLoaded();
   window.addEventListener('message',function(e){
     var d=e.data;if(!d||d.src!=='hub')return;
     if(d.type==='mode')setMode(d.mode);
+    if(d.type==='skin')setSkin(String(d.skin));
     if(d.type==='cmp')openPair(d.t1,d.t2);
   });
   var m=Q.get('m');if(m)setMode(m);
+  var sk=Q.get('s');if(sk)setSkin(sk);
   var n=0,iv=setInterval(function(){if(pages.length||++n>50){clearInterval(iv);post({type:'ready'})}},200);
 })();
 </script>
