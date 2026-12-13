@@ -9,6 +9,14 @@
 <style>
 :root{--bg:#f3f6fb;--sf:#fff;--sf2:#f6f8fc;--tx:#0f1b2d;--mu:#6b7a90;--bd:#e3e9f2;--ac:#6366f1;--ac2:#06b6d4;--g:linear-gradient(135deg,#6366f1,#06b6d4);--sh:0 10px 30px rgba(15,27,45,.08);--side:rgba(255,255,255,.75);color-scheme:light}
 [data-theme=dark]{--bg:#0b1220;--sf:#111b2e;--sf2:#16233a;--tx:#eaf1ff;--mu:#8fa1bd;--bd:#223250;--sh:0 10px 30px rgba(0,0,0,.35);--side:rgba(17,27,46,.78);color-scheme:dark}
+html[data-skin="1"]{--ac:#00b4d8;--ac2:#6366f1;--g:linear-gradient(135deg,#00c2f0,#0077b6)}
+html[data-skin="2"]{--bg:#070b14;--sf:#0f1a2e;--sf2:#16233a;--tx:#eaf2ff;--mu:#9fb2cc;--bd:#223250;--ac:#22d3ee;--ac2:#a855f7;--g:linear-gradient(135deg,#22d3ee,#3b82f6);--side:rgba(15,26,46,.78);color-scheme:dark}
+html[data-skin="3"]{--ac:#16a34a;--ac2:#0f766e;--g:linear-gradient(135deg,#22c55e,#15803d)}
+html[data-skin="4"]{--ac:#7c6cf0;--ac2:#ec6aa8;--g:linear-gradient(135deg,#8b7cf6,#6d5ce0)}
+html[data-skin="5"]{--ac:#f97316;--ac2:#e11d48;--g:linear-gradient(135deg,#fb923c,#ea580c)}
+html[data-theme=light][data-skin="3"]{--bg:#eef6ef;--sf2:#f4faf5;--bd:#cfe5d3}
+html[data-theme=light][data-skin="4"]{--bg:#ece9f7;--sf2:#efecfa;--bd:#e0dbf2}
+html[data-theme=light][data-skin="5"]{--bg:#fff7f0;--sf2:#fff1e6;--bd:#f6d9c2}
 *{box-sizing:border-box;margin:0;font-family:'Rubik',sans-serif}
 html,body{height:100%}body{background:var(--bg);color:var(--tx);font-weight:400;overflow:hidden}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
@@ -66,7 +74,7 @@ h3{font-size:.95rem;font-weight:600;margin:6px 0 10px}
 </aside>
 <div class="ov" id="ov"></div>
 <main class="main">
- <div class="bar"><button class="ib" id="mb">☰</button><h1 id="ttl">الرئيسية</h1><div class="seg" id="tabs" style="display:none"><button data-t="cmp" class="on">المقارنة</button><button data-t="nm">اختيار بالأسماء</button></div><button class="ib" id="thm">🌙</button></div>
+ <div class="bar"><button class="ib" id="mb">☰</button><h1 id="ttl">الرئيسية</h1><div class="seg" id="tabs" style="display:none"><button data-t="cmp" class="on">المقارنة</button><button data-t="nm">اختيار بالأسماء</button></div><button class="ib" id="skb" title="تغيير التصميم">🎨</button><button class="ib" id="thm">🌙</button></div>
  <section class="view on" id="v-home"></section>
  <section class="view" id="v-c"><div id="fr"></div><div id="nm"></div></section>
  <section class="view" id="v-mine"></section>
@@ -85,6 +93,10 @@ var S={cs:[],cur:null,tab:'cmp',teams:{},sel:[],fr:{},view:'home'},ref0=function
 function theme(m){document.documentElement.dataset.theme=m;ls('gofhub_theme',m);$('thm').textContent=m==='dark'?'☀️':'🌙';Object.keys(S.fr).forEach(function(k){send(k,{type:'mode',mode:m})})}
 $('thm').onclick=function(){theme(document.documentElement.dataset.theme==='dark'?'light':'dark')};
 theme(ls('gofhub_theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+var SKN=['سماوي نظيف','ميدنايت نيون','ملعب أخضر','لافندر ناعم','غروب برتقالي'];
+function skin(n,quiet){n=String(n);document.documentElement.dataset.skin=n;ls('gofhub_skin',n);Object.keys(S.fr).forEach(function(k){send(k,{type:'skin',skin:n})});if(!quiet)toast('🎨 '+n+' · '+SKN[n-1])}
+$('skb').onclick=function(){skin((+document.documentElement.dataset.skin||1)%5+1)};
+skin(ls('gofhub_skin')||'1',1);
 /* قائمة جانبية */
 function drawer(o){$('side').classList.toggle('open',o);$('ov').classList.toggle('on',o)}
 $('mb').onclick=function(){drawer(true)};$('ov').onclick=function(){drawer(false)};
@@ -112,11 +124,11 @@ function home(){
   S.cs.map(function(c){return '<div class="card tm" data-c="'+E(c.id)+'" onclick="openC(this.dataset.c)"><span class="av" style="background:'+hue(c.name)+';width:42px;height:42px;font-size:1rem">'+E(c.name.charAt(0))+'</span><div><div class="n">'+E(c.name)+'</div><div class="m">'+c.teams+' ليغ مسجل</div></div></div>'}).join('')+'</div>'+(S.cs.length?'':'<div class="emp">لسه مفيش مسابقات.<br>اضغط «إضافة مسابقة» من القائمة وابدأ.</div>');
 }
 $('addc').onclick=function(){
-  var n=prompt('اسم المسابقة الجديدة (مثال: Game Of Fantasy ):');if(!n||!n.trim())return;
+  var n=prompt('اسم المسابقة الجديدة (مثال: كريزي فانتازي):');if(!n||!n.trim())return;
   G('hubAddContest',[n],function(r){S.cs=r.list;ls('gofhub_cs',JSON.stringify(S.cs));toast('✅ تمت الإضافة');openC(r.id)});
 };
 function openC(id){
-  S.cur=id;S.sel=[];if(!S.fr[id]){var f=document.createElement('iframe');f.src='compare.html?embed=1&c='+encodeURIComponent(id)+'&m='+document.documentElement.dataset.theme;$('fr').appendChild(f);S.fr[id]={el:f,ready:false,q:[]}}
+  S.cur=id;S.sel=[];if(!S.fr[id]){var f=document.createElement('iframe');f.src='compare.html?embed=1&c='+encodeURIComponent(id)+'&m='+document.documentElement.dataset.theme+'&s='+document.documentElement.dataset.skin;$('fr').appendChild(f);S.fr[id]={el:f,ready:false,q:[]}}
   show('c');tab('cmp');loadTeams(id);
 }
 function tab(t){
