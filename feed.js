@@ -79,6 +79,8 @@ function drawFeed() {
     return '<button class="btn' + ((t[0] === '1') === onlyMine ? '' : ' g') + '" data-ft="' + t[0] + '" style="flex:1">' + t[1] + '</button>';
   }).join('') + '</div>';
   var any = f.some(function (x) { return !onlyMine || x.l.length; });
+  var last = $('v-feed').querySelector('.card:last-child');
+  var follow = !last || last.getBoundingClientRect().top < innerHeight; // لو بيقرا حاجة قديمة منسحبوش لتحت
   $('v-feed').innerHTML = tabs + '<button class="btn' + (on ? ' g' : '') + '" id="fn" style="margin-bottom:12px">' + (on ? '🔕 وقف الإشعارات' : '🔔 فعّل الإشعارات') + '</button>' +
     (any ? f.map(function (x, i) {
       if (onlyMine && !x.l.length) return '';
@@ -86,7 +88,9 @@ function drawFeed() {
         new Date(x.ts).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) + '</small>' +
         x.l.map(function (l) { return '<div><bdi>' + E(l) + '</bdi></div>'; }).join('') +
         (x.s ? '<button class="btn g" data-fc="' + i + '">نسخ الرسالة</button>' : '') + '</div>';
-    }).join('') : '<div class="emp">لسه مفيش أحداث.<br>هتظهر هنا أول ما يحصل حاجة في الماتشات.</div>');
+    }).reverse().join('') : '<div class="emp">لسه مفيش أحداث.<br>هتظهر هنا أول ما يحصل حاجة في الماتشات.</div>');
+  var end = $('v-feed').querySelector('.card:last-child');
+  if (end && follow) setTimeout(function () { end.scrollIntoView({ block: 'end' }); }, 30);
 }
 document.addEventListener('click', function (e) {
   if (e.target.id === 'fn') {
