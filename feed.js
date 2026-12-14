@@ -130,4 +130,4 @@ document.addEventListener('click', function () {
   var d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen && matchMedia('(pointer: coarse)').matches)
     d.requestFullscreen({ navigationUI: 'hide' }).catch(function () {});
-}, { once: true, capture: true });
+}, true); // لو خرج من ملء الشاشة، أول لمسة ترجّعه
