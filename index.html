@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مسابقات Game Of Fantasy</title>
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1220">
 <link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -65,28 +66,46 @@ h3{font-size:.95rem;font-weight:600;margin:6px 0 10px}
 .box{max-width:400px;width:100%;margin:30px auto;text-align:center;display:flex;flex-direction:column;gap:10px}
 </style></head><body>
 <div id="sp" dir="ltr"><style>
-#sp{position:fixed;inset:0;z-index:99;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle,#1c2555,#070918 75%);transition:opacity .45s}
-#sp .st{position:relative;width:min(100vw,520px);height:60vw;max-height:312px}
+#sp{position:fixed;inset:0;z-index:99;overflow:hidden}
+#sp .d{position:absolute;top:0;bottom:0;width:50.5%;transition:transform .9s cubic-bezier(.7,0,.25,1)}
+#sp .d1{left:0;background:radial-gradient(circle at 100% 50%,#1c2a66,#070918 75%);border-right:3px solid #22d3ee;box-shadow:0 0 30px #06b6d4}
+#sp .d2{right:0;background:radial-gradient(circle at 0 50%,#4a1840,#070918 75%);border-left:3px solid #fb5a5a;box-shadow:0 0 30px #ef4444}
+#sp.open .d1{transform:translateX(-106%)}#sp.open .d2{transform:translateX(106%)}
+#sp .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .35s,transform .5s}
+#sp.open .c,#sp.open canvas{opacity:0;transform:scale(1.25)}
+#sp canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .4s}
+#sp .st{position:relative;width:min(100vw,520px);height:min(60vw,312px)}
 #sp img{position:absolute;top:50%;width:62%;margin-top:-31%;filter:drop-shadow(0 18px 18px #000a)}
 #sp .l{left:-6%;animation:spl 1.1s both}#sp .r{right:-6%;animation:spr 1.1s both}
-@keyframes spl{0%{transform:translateX(-120vw) rotate(-25deg) scale(1.4)}35%{transform:translateX(-18%) rotate(-8deg)}55%{transform:translateX(3%) scale(1.08)}72%{transform:translateX(-5%)}100%{transform:none}}
-@keyframes spr{0%{transform:translateX(120vw) rotate(25deg) scale(1.4)}35%{transform:translateX(18%) rotate(8deg)}55%{transform:translateX(-3%) scale(1.08)}72%{transform:translateX(5%)}100%{transform:none}}
-#sp .fl,#sp .ring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px;border-radius:50%;opacity:0;pointer-events:none}
-#sp .fl{background:radial-gradient(circle,#fff 0,#ffd166 35%,#ffd16600 70%);animation:spf .6s .6s ease-out}
-#sp .ring{border:4px solid #ffe29a;animation:spf .8s .62s ease-out}
-@keyframes spf{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(5)}}
-#sp .st{animation:spk .4s .6s}
-@keyframes spk{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,2px)}}
-#sp h1{position:absolute;bottom:18%;width:100%;text-align:center;color:#fff;font:900 clamp(22px,7vw,38px) system-ui;letter-spacing:2px;text-shadow:0 0 22px #06b6d4,0 4px 0 #000;animation:spt .5s .8s both}
-@keyframes spt{from{opacity:0;transform:scale(1.8)}}
-</style><div class="st"><img class="l" src="glove-blue.png" alt=""><img class="r" src="glove-red.png" alt=""><i class="fl"></i><i class="ring"></i></div><h1>GAME OF FANTASY</h1></div>
+@keyframes spl{0%{transform:translateX(-120vw) rotate(-25deg) scale(1.4)}55%{transform:translateX(3%) scale(1.1)}72%{transform:translateX(-7%)}100%{transform:none}}
+@keyframes spr{0%{transform:translateX(120vw) rotate(25deg) scale(1.4)}55%{transform:translateX(-3%) scale(1.1)}72%{transform:translateX(7%)}100%{transform:none}}
+#sp .st{animation:spk .45s .6s}
+@keyframes spk{20%{transform:translate(-12px,7px)}40%{transform:translate(11px,-8px)}60%{transform:translate(-7px,-4px)}80%{transform:translate(5px,3px)}}
+#sp h1{margin:18px 0 0;padding:0 20px 24px;color:#ffd84d;font:900 clamp(46px,15vw,86px)/1.3 "Cairo","Tajawal",system-ui;direction:rtl;
+text-shadow:0 1px #f5b800,0 2px #e8a500,0 3px #d99400,0 4px #c98300,0 5px #b87300,0 6px #a66300,0 7px #935400,0 8px #7f4600,0 9px #6b3a00,0 18px 22px #000c,0 0 36px #ff7a00aa;
+animation:spt .7s .75s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes spt{from{opacity:0;transform:perspective(500px) rotateX(85deg) scale(2)}to{transform:perspective(500px) rotateX(14deg)}}
+</style><div class="d d1"></div><div class="d d2"></div><div class="c"><div class="st"><img class="l" src="glove-blue.png" alt=""><img class="r" src="glove-red.png" alt=""></div><h1>خش قارن</h1></div><canvas></canvas></div>
 <script>(function(){var s=document.getElementById('sp'),seen;try{seen=sessionStorage.getItem('gof_sp');sessionStorage.setItem('gof_sp','1')}catch(e){}
 if(seen){s.remove();return}
-var end=function(){s.style.opacity=0;setTimeout(function(){s.remove()},450)};s.onclick=end;
+var opened=0,end=function(){if(opened)return;opened=1;s.classList.add('open');setTimeout(function(){s.remove()},950)};s.onclick=end;
+// الشرارة والنار ساعة الخبطة
+function boom(){
+var st=s.querySelector('.st').getBoundingClientRect(),cv=s.querySelector('canvas'),x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,cx=W/2,cy=st.top+st.height/2,R=Math.random,P=[],t0=Date.now();
+for(var i=0;i<110;i++){var a=R()*6.283,v=4+R()*13;P.push({k:1,x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.014+R()*.022})}
+(function step(){var age=Date.now()-t0;x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+if(age<900)for(var i=0;i<9;i++)P.push({k:0,x:cx+(R()-.5)*70,y:cy+(R()-.5)*50,vx:(R()-.5)*3,vy:-1-R()*4,r:14+R()*30,l:1,d:.022+R()*.025});
+if(age<250){x.fillStyle='rgba(255,240,200,'+(1-age/250)*.8+')';x.beginPath();x.arc(cx,cy,30+age,0,7);x.fill()}
+P=P.filter(function(p){return(p.l-=p.d)>0});
+P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;
+if(p.k){p.vy+=.3;p.vx*=.97;x.strokeStyle='rgba(255,'+(150+p.l*105|0)+',90,'+p.l+')';x.lineWidth=2.5;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.vx*2,p.y-p.vy*2);x.stroke()}
+else{var r=p.r*p.l+2,g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,'rgba(255,'+(60+p.l*180|0)+',20,'+p.l*.55+')');g.addColorStop(1,'rgba(180,20,0,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,r,0,7);x.fill()}});
+if(s.isConnected&&(P.length||age<900))requestAnimationFrame(step)})();
+if(navigator.vibrate)try{navigator.vibrate(90)}catch(e){}}
 // الحركة تبدأ بعد ما صورتين الجوانتي يحملوا
-var st=s.querySelector('.st'),h=s.querySelector('h1'),im=[].slice.call(s.querySelectorAll('img'));st.style.display=h.style.display='none';
-var go=function(){if(go.d)return;go.d=1;st.style.display=h.style.display='';if(navigator.vibrate)setTimeout(function(){try{navigator.vibrate(80)}catch(e){}},600);setTimeout(end,2400)};
-Promise.all(im.map(function(i){return i.decode?i.decode().catch(function(){}):0})).then(go);setTimeout(go,1500)})();</script>
+var c=s.querySelector('.c'),done;c.style.display='none';
+var go=function(){if(done||opened)return;done=1;c.style.display='';setTimeout(boom,600);setTimeout(end,2600)};
+Promise.all([].slice.call(s.querySelectorAll('img')).map(function(i){return i.decode?i.decode().catch(function(){}):0})).then(go);setTimeout(go,1500)})();</script>
 <div id="gate"><div class="box card" id="gbox">جاري التأكد من اللينك...</div></div>
 <div class="app">
 <aside class="side" id="side">
@@ -156,7 +175,7 @@ function home(){
   S.cs.map(function(c){return '<div class="card tm" data-c="'+E(c.id)+'" onclick="openC(this.dataset.c)"><span class="av" style="background:'+hue(c.name)+';width:42px;height:42px;font-size:1rem">'+E(c.name.charAt(0))+'</span><div><div class="n">'+E(c.name)+'</div><div class="m">'+c.teams+' ليغ مسجل</div></div></div>'}).join('')+'</div>'+(S.cs.length?'':'<div class="emp">لسه مفيش مسابقات.<br>اضغط «إضافة مسابقة» من القائمة وابدأ.</div>');
 }
 $('addc').onclick=function(){
-  var n=prompt('اسم المسابقة الجديدة (مثال: Game Of Fantasy ):');if(!n||!n.trim())return;
+  var n=prompt('اسم المسابقة الجديدة (مثال: Game Of Fantasy):');if(!n||!n.trim())return;
   G('hubAddContest',[n],function(r){S.cs=r.list;ls('gofhub_cs',JSON.stringify(S.cs));toast('✅ تمت الإضافة');openC(r.id)});
 };
 function openC(id){
