@@ -54,7 +54,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .btn{background:var(--g);color:#fff;border-radius:13px;padding:10px 18px;font-weight:500;font-size:.86rem;box-shadow:0 8px 20px rgba(99,102,241,.3)}.btn:disabled{opacity:.45;box-shadow:none}.btn.g{background:var(--sf2);color:var(--tx);box-shadow:none;border:1px solid var(--bd)}.btn.r{background:#ef4444;box-shadow:none}
 .hero{border-radius:26px;padding:26px;background:var(--g);color:#fff;margin-bottom:16px;box-shadow:0 18px 40px rgba(99,102,241,.3)}.hero h2{font-size:1.35rem;font-weight:600;margin-bottom:6px}.hero p{opacity:.9;font-size:.88rem;line-height:1.9}
 .emp{text-align:center;color:var(--mu);padding:40px 10px;font-size:.9rem;line-height:2}
-table{width:100%;border-collapse:collapse;font-size:.82rem}th{color:var(--mu);font-weight:500;text-align:start;padding:8px}td{padding:6px 8px;border-top:1px solid var(--bd)}td .inp,td select{padding:8px 10px;border-radius:11px;font-size:.82rem}
+table{width:100%;border-collapse:collapse;font-size:.82rem}.hc{display:none}
+.cols{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.cb{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;background:var(--sf);border:1px solid var(--bd);font-size:.8rem;font-weight:500;cursor:pointer;user-select:none}.cb input{position:absolute;opacity:0;pointer-events:none}.cb i{width:18px;height:18px;border-radius:6px;border:2px solid var(--bd);display:grid;place-items:center;transition:.15s}.cb input:checked+i{background:var(--g);border-color:transparent}.cb input:checked+i::after{content:'✓';color:#fff;font-size:.7rem;font-weight:600}.cb:hover{border-color:var(--ac)}th{color:var(--mu);font-weight:500;text-align:start;padding:8px}td{padding:6px 8px;border-top:1px solid var(--bd)}td .inp,td select{padding:8px 10px;border-radius:11px;font-size:.82rem}
 .tw{overflow:auto;background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:6px 10px;margin-bottom:16px}
 h3{font-size:.95rem;font-weight:600;margin:6px 0 10px}
 .ov{position:fixed;inset:0;background:rgba(5,10,20,.5);z-index:20;display:none}
@@ -124,7 +125,7 @@ function home(){
   S.cs.map(function(c){return '<div class="card tm" data-c="'+E(c.id)+'" onclick="openC(this.dataset.c)"><span class="av" style="background:'+hue(c.name)+';width:42px;height:42px;font-size:1rem">'+E(c.name.charAt(0))+'</span><div><div class="n">'+E(c.name)+'</div><div class="m">'+c.teams+' ليغ مسجل</div></div></div>'}).join('')+'</div>'+(S.cs.length?'':'<div class="emp">لسه مفيش مسابقات.<br>اضغط «إضافة مسابقة» من القائمة وابدأ.</div>');
 }
 $('addc').onclick=function(){
-  var n=prompt('اسم المسابقة الجديدة (مثال: Game Of Fantasy ):');if(!n||!n.trim())return;
+  var n=prompt('اسم المسابقة الجديدة (مثال: كريزي فانتازي):');if(!n||!n.trim())return;
   G('hubAddContest',[n],function(r){S.cs=r.list;ls('gofhub_cs',JSON.stringify(S.cs));toast('✅ تمت الإضافة');openC(r.id)});
 };
 function openC(id){
@@ -188,11 +189,17 @@ function admin(){
   G('hubAdminData',[AK()],drawAdmin,function(x){sessionStorage.removeItem('gofhub_ak');toast('⚠️ '+x.message);admin()});
 }
 var AD=null;
+function AC(){try{return JSON.parse(ls('gofhub_acols')||'["l"]')}catch(e){return['l']}}
 function drawAdmin(d){
   AD=d;var opt=function(sel){return d.contests.map(function(c){return '<option value="'+E(c.id)+'"'+(c.id===sel?' selected':'')+'>'+E(c.name)+'</option>'}).join('')};
   $('v-admin').innerHTML='<h3>المسابقات</h3><div class="tw"><table><tr><th>الاسم</th><th>مخفية</th><th></th></tr>'+d.contests.map(function(c,i){return '<tr data-ci="'+i+'"><td><input class="inp" value="'+E(c.name)+'"></td><td><input type="checkbox"'+(c.hidden?' checked':'')+'></td><td><button class="btn" data-cs="'+i+'">حفظ</button></td></tr>'}).join('')+'</table></div>'+
-  '<h3>الليغات / التيمات ('+d.teams.length+')</h3><div class="srch"><input class="inp" id="aq" placeholder="🔍 بحث بالاسم أو الـ ID"></div><div class="tw"><table id="at"><tr><th>اسم التيم</th><th>المسابقة</th><th>النوع · ID</th><th>مرات</th><th></th></tr>'+d.teams.map(function(t,i){return '<tr data-ti="'+i+'"><td><input class="inp" value="'+E(t.name||t.auto)+'"></td><td><select class="inp">'+opt(t.cid)+'</select></td><td style="white-space:nowrap">'+ref0(t.ref)+'</td><td>'+t.uses+'</td><td style="white-space:nowrap"><button class="btn" data-ts="'+i+'">حفظ</button> <button class="btn r" data-td="'+i+'">🗑</button></td></tr>'}).join('')+'</table></div>';
+  (function(){
+    var hid=AC(),cl=function(k){return hid.indexOf(k)>-1?' hc':''};
+    var cdef=[['n','اسم التيم'],['c','المسابقة'],['r','النوع · ID'],['u','مرات'],['l','آخر استخدام']];
+    return '<h3>الليغات / التيمات ('+d.teams.length+')</h3><div class="cols">'+cdef.map(function(x){return '<label class="cb"><input type="checkbox" data-col="'+x[0]+'"'+(hid.indexOf(x[0])>-1?'':' checked')+'><i></i>'+x[1]+'</label>'}).join('')+'</div><div class="srch"><input class="inp" id="aq" placeholder="🔍 بحث بالاسم أو الـ ID"></div><div class="tw"><table id="at"><tr><th class="k-n'+cl('n')+'">اسم التيم</th><th class="k-c'+cl('c')+'">المسابقة</th><th class="k-r'+cl('r')+'">النوع · ID</th><th class="k-u'+cl('u')+'">مرات</th><th class="k-l'+cl('l')+'">آخر استخدام</th><th></th></tr>'+d.teams.map(function(t,i){var lt=t.last?new Date(t.last):null;return '<tr data-ti="'+i+'"><td class="k-n'+cl('n')+'"><input class="inp" value="'+E(t.name||t.auto)+'"></td><td class="k-c'+cl('c')+'"><select class="inp">'+opt(t.cid)+'</select></td><td class="k-r'+cl('r')+'" style="white-space:nowrap">'+ref0(t.ref)+'</td><td class="k-u'+cl('u')+'">'+t.uses+'</td><td class="k-l'+cl('l')+'" style="white-space:nowrap">'+(lt&&!isNaN(lt)?lt.toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—')+'</td><td style="white-space:nowrap"><button class="btn" data-ts="'+i+'">حفظ</button> <button class="btn r" data-td="'+i+'">🗑</button></td></tr>'}).join('')+'</table></div>';
+  })();
 }
+$('v-admin').addEventListener('change',function(e){var k=e.target.dataset&&e.target.dataset.col;if(!k)return;var a=AC().filter(function(x){return x!==k});if(!e.target.checked)a.push(k);ls('gofhub_acols',JSON.stringify(a));document.querySelectorAll('#at .k-'+k).forEach(function(el){el.classList.toggle('hc',!e.target.checked)})});
 $('v-admin').addEventListener('input',function(e){if(e.target.id!=='aq')return;var q=e.target.value.toLowerCase();document.querySelectorAll('#at tr[data-ti]').forEach(function(r){r.style.display=(r.textContent+r.querySelector('input').value).toLowerCase().indexOf(q)>-1?'':'none'})});
 $('v-admin').addEventListener('click',function(e){
   var cs=e.target.closest('[data-cs]'),ts=e.target.closest('[data-ts]'),td=e.target.closest('[data-td]');
