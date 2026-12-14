@@ -61,15 +61,43 @@ h3{font-size:.95rem;font-weight:600;margin:6px 0 10px}
 .ov{position:fixed;inset:0;background:rgba(5,10,20,.5);z-index:20;display:none}
 .toast{position:fixed;bottom:80px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#111;color:#fff;padding:10px 18px;border-radius:99px;font-size:.84rem;opacity:0;transition:.25s;z-index:50;pointer-events:none}.toast.on{opacity:1}
 @media(max-width:860px){.side{position:fixed;inset-block:0;inset-inline-start:0;transform:translateX(105%);width:84%;max-width:320px}.side.open{transform:none;box-shadow:var(--sh)}.side.open~.ov,.ov.on{display:block}#mb{display:grid}}
+#gate{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}#gate[hidden]{display:none}
+.box{max-width:400px;width:100%;margin:30px auto;text-align:center;display:flex;flex-direction:column;gap:10px}
 </style></head><body>
+<div id="sp" dir="ltr"><style>
+#sp{position:fixed;inset:0;z-index:99;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle,#1c2555,#070918 75%);transition:opacity .45s}
+#sp .st{position:relative;width:min(100vw,520px);height:60vw;max-height:312px}
+#sp img{position:absolute;top:50%;width:62%;margin-top:-31%;filter:drop-shadow(0 18px 18px #000a)}
+#sp .l{left:-6%;animation:spl 1.1s both}#sp .r{right:-6%;animation:spr 1.1s both}
+@keyframes spl{0%{transform:translateX(-120vw) rotate(-25deg) scale(1.4)}35%{transform:translateX(-18%) rotate(-8deg)}55%{transform:translateX(3%) scale(1.08)}72%{transform:translateX(-5%)}100%{transform:none}}
+@keyframes spr{0%{transform:translateX(120vw) rotate(25deg) scale(1.4)}35%{transform:translateX(18%) rotate(8deg)}55%{transform:translateX(-3%) scale(1.08)}72%{transform:translateX(5%)}100%{transform:none}}
+#sp .fl,#sp .ring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px;border-radius:50%;opacity:0;pointer-events:none}
+#sp .fl{background:radial-gradient(circle,#fff 0,#ffd166 35%,#ffd16600 70%);animation:spf .6s .6s ease-out}
+#sp .ring{border:4px solid #ffe29a;animation:spf .8s .62s ease-out}
+@keyframes spf{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(5)}}
+#sp .st{animation:spk .4s .6s}
+@keyframes spk{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,2px)}}
+#sp h1{position:absolute;bottom:18%;width:100%;text-align:center;color:#fff;font:900 clamp(22px,7vw,38px) system-ui;letter-spacing:2px;text-shadow:0 0 22px #06b6d4,0 4px 0 #000;animation:spt .5s .8s both}
+@keyframes spt{from{opacity:0;transform:scale(1.8)}}
+</style><div class="st"><img class="l" src="glove-blue.png" alt=""><img class="r" src="glove-red.png" alt=""><i class="fl"></i><i class="ring"></i></div><h1>GAME OF FANTASY</h1></div>
+<script>(function(){var s=document.getElementById('sp'),seen;try{seen=sessionStorage.getItem('gof_sp');sessionStorage.setItem('gof_sp','1')}catch(e){}
+if(seen){s.remove();return}
+var end=function(){s.style.opacity=0;setTimeout(function(){s.remove()},450)};s.onclick=end;
+// الحركة تبدأ بعد ما صورتين الجوانتي يحملوا
+var st=s.querySelector('.st'),h=s.querySelector('h1'),im=[].slice.call(s.querySelectorAll('img'));st.style.display=h.style.display='none';
+var go=function(){if(go.d)return;go.d=1;st.style.display=h.style.display='';if(navigator.vibrate)setTimeout(function(){try{navigator.vibrate(80)}catch(e){}},600);setTimeout(end,2400)};
+Promise.all(im.map(function(i){return i.decode?i.decode().catch(function(){}):0})).then(go);setTimeout(go,1500)})();</script>
+<div id="gate"><div class="box card" id="gbox">جاري التأكد من اللينك...</div></div>
 <div class="app">
 <aside class="side" id="side">
  <div class="brand"><i>GF</i><div><b>Game Of Fantasy</b><small>مسابقات ومقارنات</small></div></div>
+ <button class="it" data-go="prof"><span class="av" style="background:#06b6d4">👤</span><span class="t" id="pn">بروفايلي</span></button>
  <button class="it" data-go="home"><span class="av" style="background:#8b5cf6">⌂</span><span class="t">الرئيسية</span></button>
  <div class="sec">المسابقات</div>
  <div class="nav" id="nav"></div>
  <button class="it add" id="addc">＋ إضافة مسابقة</button>
  <div class="sec">خاص بيك</div>
+ <button class="it" data-go="feed"><span class="av" style="background:#ef4444">🔔</span><span class="t">التايم لاين</span></button>
  <button class="it" data-go="mine"><span class="av" style="background:#f59e0b">★</span><span class="t">مقارناتي</span><span class="bd" id="mc">0</span></button>
  <button class="it" data-go="admin"><span class="av" style="background:#64748b">⚙</span><span class="t">الإدارة</span></button>
 </aside>
@@ -80,9 +108,12 @@ h3{font-size:.95rem;font-weight:600;margin:6px 0 10px}
  <section class="view" id="v-c"><div id="fr"></div><div id="nm"></div></section>
  <section class="view" id="v-mine"></section>
  <section class="view" id="v-admin"></section>
+ <section class="view" id="v-prof"></section>
+ <section class="view" id="v-feed"></section>
 </main></div>
 <div class="cta" id="cta"><div><span id="ctat"></span><button class="btn g" id="ctac">مسح</button><button class="btn" id="ctag">قارن ⚡</button></div></div>
 <div class="toast" id="toast"></div>
+<script src="feed.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)},E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 function G(fn,a,ok,er){var r=google.script.run.withSuccessHandler(ok||function(){}).withFailureHandler(er||function(x){toast('⚠️ '+(x&&x.message||'حصل خطأ'))});r[fn].apply(r,a||[])}
@@ -115,20 +146,21 @@ function cName(id){var c=S.cs.filter(function(x){return x.id===id})[0];return c?
 /* العرض */
 function show(v){
   S.view=v;drawer(false);
-  ['home','c','mine','admin'].forEach(function(x){$('v-'+x).classList.toggle('on',x===v)});
+  ['home','c','mine','admin','prof','feed'].forEach(function(x){$('v-'+x).classList.toggle('on',x===v)});
   $('tabs').style.display=v==='c'?'inline-flex':'none';
-  $('ttl').textContent={home:'الرئيسية',mine:'مقارناتي',admin:'الإدارة',c:cName(S.cur)}[v];
-  if(v==='home')home();if(v==='mine')drawMine();if(v==='admin')admin();side();
+  $('ttl').textContent={feed:'التايم لاين',prof:'بروفايلي',home:'الرئيسية',mine:'مقارناتي',admin:'الإدارة',c:cName(S.cur)}[v];
+  if(v==='home')home();if(v==='mine')drawMine();if(v==='admin')admin();if(v==='prof')drawProf();if(v==='feed')drawFeed();side();
 }
 function home(){
   $('v-home').innerHTML='<div class="hero"><h2>أهلاً في مسابقات Game Of Fantasy 👋</h2><p>اختار مسابقة من القائمة وقارن بين أي ليغين. أي ليغ بتكتبه بيتسجل تلقائي باسمه ويظهر للكل في تبويب الأسماء.</p></div><div class="grid">'+
   S.cs.map(function(c){return '<div class="card tm" data-c="'+E(c.id)+'" onclick="openC(this.dataset.c)"><span class="av" style="background:'+hue(c.name)+';width:42px;height:42px;font-size:1rem">'+E(c.name.charAt(0))+'</span><div><div class="n">'+E(c.name)+'</div><div class="m">'+c.teams+' ليغ مسجل</div></div></div>'}).join('')+'</div>'+(S.cs.length?'':'<div class="emp">لسه مفيش مسابقات.<br>اضغط «إضافة مسابقة» من القائمة وابدأ.</div>');
 }
 $('addc').onclick=function(){
-  var n=prompt('اسم المسابقة الجديدة (مثال: Game Of Fantasy):');if(!n||!n.trim())return;
+  var n=prompt('اسم المسابقة الجديدة (مثال: كريزي فانتازي):');if(!n||!n.trim())return;
   G('hubAddContest',[n],function(r){S.cs=r.list;ls('gofhub_cs',JSON.stringify(S.cs));toast('✅ تمت الإضافة');openC(r.id)});
 };
 function openC(id){
+  if(!needProf(function(){openC(id)}))return;
   S.cur=id;S.sel=[];if(!S.fr[id]){var f=document.createElement('iframe');f.src='compare.html?embed=1&c='+encodeURIComponent(id)+'&m='+document.documentElement.dataset.theme+'&s='+document.documentElement.dataset.skin;$('fr').appendChild(f);S.fr[id]={el:f,ready:false,q:[]}}
   show('c');tab('cmp');loadTeams(id);
 }
@@ -177,7 +209,7 @@ function drawMine(){
 }
 $('v-mine').onclick=function(e){
   var l=mine(),o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]');
-  if(o){var m=l[+o.dataset.o];if(!S.cs.some(function(c){return c.id===m.c})){toast('المسابقة دي اتشالت');return}openC(m.c);send(m.c,{type:'cmp',t1:m.t1,t2:m.t2})}
+  if(o){if(!needProf(function(){show('mine')}))return;var m=l[+o.dataset.o];if(!S.cs.some(function(c){return c.id===m.c})){toast('المسابقة دي اتشالت');return}openC(m.c);send(m.c,{type:'cmp',t1:m.t1,t2:m.t2})}
   if(d){l.splice(+d.dataset.d,1);ls('gofhub_mine',JSON.stringify(l));drawMine();side()}
 };
 /* الإدارة */
@@ -191,7 +223,7 @@ function admin(){
 var AD=null;
 function AC(){try{return JSON.parse(ls('gofhub_acols')||'["l"]')}catch(e){return['l']}}
 function drawAdmin(d){
-  AD=d;var opt=function(sel){return d.contests.map(function(c){return '<option value="'+E(c.id)+'"'+(c.id===sel?' selected':'')+'>'+E(c.name)+'</option>'}).join('')};
+  setTimeout(gateAdmin);AD=d;var opt=function(sel){return d.contests.map(function(c){return '<option value="'+E(c.id)+'"'+(c.id===sel?' selected':'')+'>'+E(c.name)+'</option>'}).join('')};
   $('v-admin').innerHTML='<h3>المسابقات</h3><div class="tw"><table><tr><th>الاسم</th><th>مخفية</th><th></th></tr>'+d.contests.map(function(c,i){return '<tr data-ci="'+i+'"><td><input class="inp" value="'+E(c.name)+'"></td><td><input type="checkbox"'+(c.hidden?' checked':'')+'></td><td><button class="btn" data-cs="'+i+'">حفظ</button></td></tr>'}).join('')+'</table></div>'+
   (function(){
     var hid=AC(),cl=function(k){return hid.indexOf(k)>-1?' hc':''};
@@ -207,8 +239,56 @@ $('v-admin').addEventListener('click',function(e){
   if(ts){var r2=ts.closest('tr'),t=AD.teams[+ts.dataset.ts];G('hubAdminSaveTeam',[AK(),t.cid,t.ref,r2.querySelector('input').value,r2.querySelector('select').value],function(){toast('✅ اتحفظ');S.teams={};refreshCs();admin()})}
   if(td){var t2=AD.teams[+td.dataset.td];if(!confirm('تحذف «'+(t2.name||t2.auto)+'» من المسابقة؟'))return;G('hubAdminDelTeam',[AK(),t2.cid,t2.ref],function(){toast('🗑 اتحذف');S.teams={};refreshCs();admin()})}
 });
+/* البروفايل (إلزامي قبل المقارنات) */
+function prof(){try{return JSON.parse(ls('gofhub_prof')||'null')}catch(e){return null}}
+var after=null;
+function needProf(next){if(prof())return true;after=next;show('prof');toast('سجّل اسمك واسم فريقك الأول');return false}
+function pLabel(){var p=prof();$('pn').textContent=p?p.n:'بروفايلي'}
+function drawProf(){
+  var p=prof()||{};
+  $('v-prof').innerHTML='<div class="box card"><h3>بروفايلي</h3><input class="inp" id="p1" maxlength="40" placeholder="اسمك" value="'+E(p.n)+'"><input class="inp" id="p2" maxlength="40" placeholder="اسم فريقك" value="'+E(p.t)+'"><button class="btn" id="pok">حفظ</button></div>';
+  $('pok').onclick=function(){
+    var n=$('p1').value.trim(),t=$('p2').value.trim();if(n.length<2||t.length<2){toast('اكتب اسمك واسم فريقك');return}
+    var uid=p.uid||Date.now().toString(36)+Math.random().toString(36).slice(2,8),b=this;b.disabled=true;
+    G('profileSave',[uid,n,t],function(){ls('gofhub_prof',JSON.stringify({uid:uid,n:n,t:t}));pLabel();toast('✅ اتحفظ');var f=after;after=null;if(f)f();else show('home')},function(x){b.disabled=false;toast('⚠️ '+x.message)});
+  };
+}
+/* اللينكات المؤقتة */
+function linkOf(t){return location.origin+location.pathname.replace(/index\.html$/,'')+'?k='+t}
+function gateAdmin(){
+  G('hubAdminGate',[AK()],function(d){
+    var old=$('gadm');if(old)old.remove();
+    var w=document.createElement('div');w.id='gadm';
+    w.innerHTML='<h3>لينك بوقت محدد</h3><div class="srch" style="flex-wrap:wrap"><input class="inp" id="ll" placeholder="اسم اللينك" style="flex:2;min-width:140px"><input class="inp" id="lv" type="number" min="1" value="24" style="width:90px"><select class="inp" id="lu" style="width:110px"><option value="1">دقيقة</option><option value="60" selected>ساعة</option><option value="1440">يوم</option></select><button class="btn" data-mk="1">اعمل لينك</button></div><div class="tw"><table><tr><th>الاسم</th><th>بينتهي</th><th></th></tr>'+d.links.map(function(l){var on=!l.off&&l.exp>Date.now();return '<tr><td>'+E(l.label)+'</td><td>'+(on?new Date(l.exp).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'منتهي')+'</td><td style="white-space:nowrap">'+(on?'<button class="btn" data-lc="'+E(l.tok)+'">نسخ</button> <button class="btn r" data-lx="'+E(l.tok)+'">إيقاف</button>':'')+'</td></tr>'}).join('')+'</table></div><h3>الأعضاء المسجلين ('+d.people.length+')</h3><div class="tw"><table><tr><th>الاسم</th><th>الفريق</th></tr>'+d.people.map(function(x){return '<tr><td>'+E(x.name)+'</td><td>'+E(x.team)+'</td></tr>'}).join('')+'</table></div>';
+    $('v-admin').prepend(w);
+  });
+}
+function copy(t){var u=linkOf(t);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('✅ اللينك اتنسخ')},function(){prompt('انسخ اللينك:',u)})}
+$('v-admin').addEventListener('click',function(e){
+  var c=e.target.closest('[data-lc]'),x=e.target.closest('[data-lx]'),m=e.target.closest('[data-mk]');
+  if(c)copy(c.dataset.lc);
+  if(x&&confirm('توقف اللينك ده؟'))G('hubAdminStopLink',[AK(),x.dataset.lx],gateAdmin);
+  if(m){m.disabled=true;G('hubAdminNewLink',[AK(),$('ll').value,$('lv').value*$('lu').value],function(t){copy(t);gateAdmin()},function(er){m.disabled=false;toast('⚠️ '+er.message)})}
+});
+/* القفل */
+var started=false,expT;
+function unlock(){$('gate').hidden=true;pLabel();if(!started){started=true;side();home();refreshCs()}feedStart()}
+function gofLock(msg){
+  $('gate').hidden=false;
+  $('gbox').innerHTML='<div style="font-size:2rem">🔒</div><h3>'+E(msg||'اللينك انتهى أو مش صحيح')+'</h3><input class="inp" id="gl" placeholder="الصق اللينك الجديد هنا"><button class="btn" id="gok">دخول</button><button class="btn g" id="gad">دخول الإدارة</button>';
+  $('gok').onclick=function(){var m=$('gl').value.match(/[a-f0-9]{20}/);if(!m){toast('اللينك مش صحيح');return}ls('gof_tok',m[0]);check()};
+  $('gad').onclick=function(){var k=prompt('كلمة سر الإدارة:');if(!k)return;G('hubAdminGate',[k],function(){sessionStorage.setItem('gofhub_ak',k);unlock();show('admin')})};
+}
+function check(){
+  if(AK()){unlock();return}
+  G('gateStatus',[ls('gof_tok')||''],function(s){
+    if(!s.valid){gofLock();return}
+    unlock();clearTimeout(expT);expT=setTimeout(check,Math.min(s.exp-Date.now()+1000,2e9));
+  },function(){if(!started){$('gbox').innerHTML='مفيش اتصال بالسيرفر<button class="btn" onclick="location.reload()">حاول تاني</button>'}});
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&started)check()});
 /* تشغيل */
 try{S.cs=JSON.parse(ls('gofhub_cs')||'[]')}catch(e){}
-side();home();refreshCs();
+check();
 if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script></body></html>
