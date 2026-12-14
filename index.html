@@ -65,6 +65,7 @@ h3{font-size:.95rem;font-weight:600;margin:6px 0 10px}
 #gate{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}#gate[hidden]{display:none}
 .box{max-width:400px;width:100%;margin:30px auto;text-align:center;display:flex;flex-direction:column;gap:10px}
 </style></head><body>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&display=swap" rel="stylesheet">
 <div id="sp" dir="ltr"><style>
 #sp{position:fixed;inset:0;z-index:99;overflow:hidden}
 #sp .d{position:absolute;top:0;bottom:0;width:50.5%;transition:transform .9s cubic-bezier(.7,0,.25,1)}
@@ -81,16 +82,14 @@ h3{font-size:.95rem;font-weight:600;margin:6px 0 10px}
 @keyframes spr{0%{transform:translateX(120vw) rotate(25deg) scale(1.4)}55%{transform:translateX(-3%) scale(1.1)}72%{transform:translateX(7%)}100%{transform:none}}
 #sp .st{animation:spk .45s .6s}
 @keyframes spk{20%{transform:translate(-12px,7px)}40%{transform:translate(11px,-8px)}60%{transform:translate(-7px,-4px)}80%{transform:translate(5px,3px)}}
-#sp h1{margin:10px 0 0;padding:0 20px 30px;direction:rtl;display:flex;gap:.28em;font:900 clamp(54px,18vw,110px)/1.35 "Cairo","Tajawal",system-ui;transform-style:preserve-3d;animation:spw 1.6s 1.5s ease-in-out infinite}
-#sp h1 b{position:relative;display:inline-block;padding:0 4px;color:#ffd84d;
-text-shadow:0 1px #ffc61a,0 2px #f0b000,0 3px #e09d00,0 4px #cf8b00,0 5px #be7a00,0 6px #ac6a00,0 7px #995a00,0 8px #864c00,0 9px #733f00,0 10px #613300,0 11px #502900,0 12px #402000,0 22px 24px #000d,0 0 30px #ff8a00,0 0 70px #ff3d00}
-#sp h1 b:after{content:attr(data-t);position:absolute;inset:0;padding:0 4px;text-shadow:none;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(110deg,transparent 40%,#fff 50%,transparent 60%);background-size:300% 100%;background-repeat:no-repeat;animation:sps 1.3s 1.4s linear infinite}
-#sp h1 b:first-child{animation:spa .75s .7s cubic-bezier(.2,1.5,.4,1) both}
-#sp h1 b:last-child{animation:spb .75s .95s cubic-bezier(.2,1.5,.4,1) both}
-@keyframes spa{from{opacity:0;transform:perspective(600px) translate3d(60vw,0,300px) rotateY(-100deg)}}
-@keyframes spb{from{opacity:0;transform:perspective(600px) translate3d(-60vw,0,300px) rotateY(100deg)}}
-@keyframes spw{0%,100%{transform:perspective(600px) rotateX(16deg) rotateY(-16deg)}50%{transform:perspective(600px) rotateX(8deg) rotateY(16deg) scale(1.08)}}
-@keyframes sps{from{background-position:100% 0}to{background-position:0 0}}
+#sp h1{margin:10px 0 0;padding:0 16px 30px;direction:rtl;display:flex;gap:.3em;font:400 clamp(58px,19vw,116px)/1.5 Rakkas,"Cairo",serif}
+#sp h1 b{font-weight:400;display:inline-block;padding:0 4px;color:transparent;-webkit-background-clip:text;background-clip:text;
+background-image:linear-gradient(105deg,#8a5a00 0,#ffe58a 20%,#c8900a 35%,#fff8d6 50%,#c8900a 65%,#ffe58a 80%,#8a5a00 100%);background-size:250% 100%;
+filter:drop-shadow(0 3px 0 #6b4300) drop-shadow(0 6px 0 #3d2600) drop-shadow(0 14px 14px #000)}
+#sp h1 b:first-child{animation:slam .55s .75s cubic-bezier(.6,0,1,.6) both,sh 2s linear infinite}
+#sp h1 b:last-child{animation:slam .55s 1.15s cubic-bezier(.6,0,1,.6) both,sh 2s linear infinite}
+@keyframes slam{from{opacity:0;transform:scale(4) rotate(-8deg)}}
+@keyframes sh{from{background-position:100% 0}to{background-position:-150% 0}}
 </style><div class="d d1"></div><div class="d d2"></div><div class="c"><div class="st"><img class="l" src="glove-blue.png" alt=""><img class="r" src="glove-red.png" alt=""></div><h1><b data-t="خش">خش</b><b data-t="قارن">قارن</b></h1></div><canvas></canvas></div>
 <script>(function(){var s=document.getElementById('sp'),seen;try{seen=sessionStorage.getItem('gof_sp');sessionStorage.setItem('gof_sp','1')}catch(e){}
 if(seen){s.remove();return}
@@ -181,7 +180,7 @@ function home(){
   S.cs.map(function(c){return '<div class="card tm" data-c="'+E(c.id)+'" onclick="openC(this.dataset.c)"><span class="av" style="background:'+hue(c.name)+';width:42px;height:42px;font-size:1rem">'+E(c.name.charAt(0))+'</span><div><div class="n">'+E(c.name)+'</div><div class="m">'+c.teams+' ليغ مسجل</div></div></div>'}).join('')+'</div>'+(S.cs.length?'':'<div class="emp">لسه مفيش مسابقات.<br>اضغط «إضافة مسابقة» من القائمة وابدأ.</div>');
 }
 $('addc').onclick=function(){
-  var n=prompt('اسم المسابقة الجديدة (مثال: Game Of Fantasy):');if(!n||!n.trim())return;
+  var n=prompt('اسم المسابقة الجديدة (مثال: Game Of Fantasy ):');if(!n||!n.trim())return;
   G('hubAddContest',[n],function(r){S.cs=r.list;ls('gofhub_cs',JSON.stringify(S.cs));toast('✅ تمت الإضافة');openC(r.id)});
 };
 function openC(id){
