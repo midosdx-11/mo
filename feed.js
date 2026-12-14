@@ -66,38 +66,61 @@ function feedApply(d, list) {
   var mineNews = add.filter(function (x) { return x.l.length; });
   // فقاعات من فوق لأي حد مش فاتح التايم لاين
   if (S.view !== 'feed') mineNews.slice(0, 3).forEach(bubble);
-  if (mineNews.length && ls('gof_notif') === '1') {
+  if (mineNews.length && ls('gof_notif') === '1' && ls('gof_push') !== '1') { // لو السيرفر بيبعت، منكررش
     if (window.Notification && Notification.permission === 'granted' && navigator.serviceWorker)
       navigator.serviceWorker.ready.then(function (r) { mineNews.slice(0, 4).forEach(function (x) { r.showNotification(x.h, { body: x.l.join('\n'), icon: 'icon-192.png' }); }); });
   }
   if (S.view === 'feed') drawFeed();
 }
+/* شكل كارت الحدث: اللون والأيقونة حسب نوعه */
+function evCard(x, i) {
+  var h = String(x.h), kind = '', icon = '⚡';
+  [['🏁', '', '🏁'], ['📊', '', '📊'], ['🟥', 'bad', '🟥'], ['💔', 'bad', '💔'], ['❌', 'bad', '❌'], ['😬', 'bad', '😬'],
+    ['⚽', 'goal', '⚽'], ['🅰️', 'assist', '🅰️'], ['🧤', 'clean', '🧤'], ['🟨', 'yellow', '🟨'], ['⭐', 'bonus', '⭐']].some(function (k) {
+    if (h.indexOf(k[0]) < 0) return false;
+    kind = k[1]; icon = k[2]; return true;
+  });
+  var body = '';
+  if (x.s) {
+    var open = false;
+    x.l.forEach(function (l) {
+      var t = /^(🟢|⚪) (.*) : (-?\d+)$/.exec(l);
+      if (l.indexOf('🏆') === 0) { body += (open ? '</div>' : '') + '<div class="mt"><h4>' + E(l) + '</h4>'; open = true; }
+      else if (t) body += '<div class="tr' + (t[1] === '🟢' ? ' w' : '') + '"><bdi>' + E(t[2]) + '</bdi><b>' + t[3] + '</b></div>';
+    });
+    if (open) body += '</div>';
+  } else body = x.l.map(function (l) {
+    var t = /^(.*) ([+-]?\d+) \((.*)\)$/.exec(l);
+    if (!t) return '<div class="ln"><span><bdi>' + E(l) + '</bdi></span></div>';
+    return '<div class="ln"><span><bdi>' + E(t[1]) + '</bdi> <em><bdi dir="ltr">' + E(t[3]) + '</bdi></em></span><strong class="' + (+t[2] < 0 ? 'm' : '') + '">' + t[2] + '</strong></div>';
+  }).join('');
+  return '<div class="card ev ' + kind + '"><div class="eh"><span class="ic">' + icon + '</span><b>' + E(h) + '</b><small>' +
+    new Date(x.ts).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) + '</small></div>' + body +
+    (x.s ? '<button class="btn g" data-fc="' + i + '">نسخ الرسالة</button>' : '') + '</div>';
+}
 function drawFeed() {
   var f = fGet('gof_feed', []);
   var on = ls('gof_notif') === '1', onlyMine = ls('gof_only') === '1';
-  var tabs = '<div style="display:flex;gap:8px;margin-bottom:12px">' + [['0', 'الكل'], ['1', '⭐ مقارناتي']].map(function (t) {
-    return '<button class="btn' + ((t[0] === '1') === onlyMine ? '' : ' g') + '" data-ft="' + t[0] + '" style="flex:1">' + t[1] + '</button>';
+  var tabs = '<div class="seg">' + [['0', 'الكل'], ['1', '⭐ مقارناتي']].map(function (t) {
+    return '<button class="' + ((t[0] === '1') === onlyMine ? 'on' : '') + '" data-ft="' + t[0] + '">' + t[1] + '</button>';
   }).join('') + '</div>';
   var any = f.some(function (x) { return !onlyMine || x.l.length; });
   var last = $('v-feed').querySelector('.card:last-child');
   var follow = !last || last.getBoundingClientRect().top < innerHeight; // لو بيقرا حاجة قديمة منسحبوش لتحت
-  $('v-feed').innerHTML = tabs + '<button class="btn' + (on ? ' g' : '') + '" id="fn" style="margin-bottom:12px">' + (on ? '🔕 وقف الإشعارات' : '🔔 فعّل الإشعارات') + '</button>' +
+  $('v-feed').innerHTML = '<div class="ftop">' + tabs + '<button class="btn' + (on ? ' g' : '') + '" id="fn">' + (on ? '🔕 وقف الإشعارات' : '🔔 فعّل الإشعارات') + '</button></div>' +
     (any ? f.map(function (x, i) {
       if (onlyMine && !x.l.length) return '';
-      return '<div class="card" style="margin-bottom:10px;line-height:1.9"><b style="font-weight:600">' + E(x.h) + '</b> <small style="color:var(--mu)">' +
-        new Date(x.ts).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) + '</small>' +
-        x.l.map(function (l) { return '<div><bdi>' + E(l) + '</bdi></div>'; }).join('') +
-        (x.s ? '<button class="btn g" data-fc="' + i + '">نسخ الرسالة</button>' : '') + '</div>';
+      return evCard(x, i);
     }).reverse().join('') : '<div class="emp">لسه مفيش أحداث.<br>هتظهر هنا أول ما يحصل حاجة في الماتشات.</div>');
   var end = $('v-feed').querySelector('.card:last-child');
   if (end && follow) setTimeout(function () { end.scrollIntoView({ block: 'end' }); }, 30);
 }
 document.addEventListener('click', function (e) {
   if (e.target.id === 'fn') {
-    if (ls('gof_notif') === '1') { ls('gof_notif', '0'); drawFeed(); }
+    if (ls('gof_notif') === '1') { ls('gof_notif', '0'); if (window.pushOff) pushOff(); drawFeed(); }
     else {
       // لو المتصفح مش بيدعم إشعارات النظام بتفضل الرسايل اللي جوه التطبيق
-      var done = function () { ls('gof_notif', '1'); drawFeed(); };
+      var done = function () { ls('gof_notif', '1'); drawFeed(); if (window.pushOn) pushOn(); };
       if (window.Notification) Notification.requestPermission().then(done); else done();
     }
   }
@@ -115,7 +138,7 @@ function bubble(x) {
     document.body.appendChild(box);
   }
   var b = document.createElement('div');
-  b.style.cssText = 'pointer-events:auto;cursor:pointer;background:rgba(13,20,40,.95);color:#fff;border:1px solid #22d3ee;border-radius:18px;padding:10px 16px;box-shadow:0 10px 30px #0007;font-size:.86rem;line-height:1.8;direction:rtl;transition:transform .35s,opacity .35s';
+  b.style.cssText = 'pointer-events:auto;cursor:pointer;background:rgba(13,20,40,.95);color:#fff;border:2px solid ' + (x.s ? '#22d3ee' : '#f5b800') + ';border-radius:18px;padding:10px 16px;box-shadow:0 10px 30px #0007;font-size:.86rem;line-height:1.8;direction:rtl;transition:transform .35s,opacity .35s';
   var max = x.s ? 40 : 4, more = x.l.length > max ? '<div>…</div>' : '';
   b.innerHTML = '<b style="font-weight:600">' + E(x.h) + '</b>' + x.l.slice(0, max).map(function (l) { return '<div><bdi>' + E(l) + '</bdi></div>'; }).join('') + more;
   var hide = function () { b.style.opacity = 0; b.style.transform = 'translateY(-30px)'; setTimeout(function () { b.remove(); }, 400); };

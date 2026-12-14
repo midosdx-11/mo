@@ -1,5 +1,5 @@
-const CACHE = 'gofhub-v16';
-const SHELL = ['./', './config.js', './gas-bridge.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'gofhub-v21';
+const SHELL = ['./', './config.js', './modern.css', './push.js', './push-config.js', './gas-bridge.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -28,4 +28,15 @@ self.addEventListener('fetch', (e) => {
       return hit || net;
     })
   );
+});
+
+// إشعارات والتطبيق مقفول
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data.json().data || {}; } catch (err) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Game Of Fantasy', { body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar' }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => (l.length ? l[0].focus() : self.clients.openWindow('./'))));
 });

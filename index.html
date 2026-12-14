@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1220">
 <link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;900&display=swap" rel="stylesheet">
 <script src="config.js"></script><script src="gas-bridge.js"></script>
 <style>
 :root{--bg:#f3f6fb;--sf:#fff;--sf2:#f6f8fc;--tx:#0f1b2d;--mu:#6b7a90;--bd:#e3e9f2;--ac:#6366f1;--ac2:#06b6d4;--g:linear-gradient(135deg,#6366f1,#06b6d4);--sh:0 10px 30px rgba(15,27,45,.08);--side:rgba(255,255,255,.75);color-scheme:light}
@@ -64,8 +64,15 @@ h3{font-size:.95rem;font-weight:600;margin:6px 0 10px}
 @media(max-width:860px){.side{position:fixed;inset-block:0;inset-inline-start:0;transform:translateX(105%);width:84%;max-width:320px}.side.open{transform:none;box-shadow:var(--sh)}.side.open~.ov,.ov.on{display:block}#mb{display:grid}}
 #gate{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}#gate[hidden]{display:none}
 .box{max-width:400px;width:100%;margin:30px auto;text-align:center;display:flex;flex-direction:column;gap:10px}
-</style></head><body>
-<link href="https://fonts.googleapis.com/css2?family=Rakkas&display=swap" rel="stylesheet">
+*,*:before,*:after{font-family:'Rubik',sans-serif!important}
+.card.fm{border:2px solid #f5b800;border-inline-start:8px solid #f5b800;background:linear-gradient(rgba(245,184,0,.16),rgba(245,184,0,.16)),var(--bg);box-shadow:0 6px 20px rgba(245,184,0,.28)}
+.card.fs{border:2px solid #06b6d4;background:linear-gradient(rgba(6,182,212,.14),rgba(6,182,212,.14)),var(--bg)}
+.card.fo{opacity:.6;font-size:.85rem}
+.tag{display:inline-block;background:#f5b800;color:#1a1200;font-size:.72rem;font-weight:600;border-radius:99px;padding:0 10px;margin-inline-end:8px}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="modern.css">
+</head><body>
 <div id="sp" dir="ltr"><style>
 #sp{position:fixed;inset:0;z-index:99;overflow:hidden}
 #sp .d{position:absolute;top:0;bottom:0;width:50.5%;transition:transform .9s cubic-bezier(.7,0,.25,1)}
@@ -82,8 +89,8 @@ h3{font-size:.95rem;font-weight:600;margin:6px 0 10px}
 @keyframes spr{0%{transform:translateX(120vw) rotate(25deg) scale(1.4)}55%{transform:translateX(-3%) scale(1.1)}72%{transform:translateX(7%)}100%{transform:none}}
 #sp .st{animation:spk .45s .6s}
 @keyframes spk{20%{transform:translate(-12px,7px)}40%{transform:translate(11px,-8px)}60%{transform:translate(-7px,-4px)}80%{transform:translate(5px,3px)}}
-#sp h1{margin:10px 0 0;padding:0 16px 30px;direction:rtl;display:flex;gap:.3em;font:400 clamp(58px,19vw,116px)/1.5 Rakkas,"Cairo",serif}
-#sp h1 b{font-weight:400;display:inline-block;padding:0 4px;color:transparent;-webkit-background-clip:text;background-clip:text;
+#sp h1{margin:10px 0 0;padding:0 16px 30px;direction:rtl;display:flex;gap:.3em;font:900 clamp(58px,19vw,116px)/1.5 Rubik,sans-serif}
+#sp h1 b{font-weight:900;display:inline-block;padding:0 4px;color:transparent;-webkit-background-clip:text;background-clip:text;
 background-image:linear-gradient(105deg,#8a5a00 0,#ffe58a 20%,#c8900a 35%,#fff8d6 50%,#c8900a 65%,#ffe58a 80%,#8a5a00 100%);background-size:250% 100%;
 filter:drop-shadow(0 3px 0 #6b4300) drop-shadow(0 6px 0 #3d2600) drop-shadow(0 14px 14px #000)}
 #sp h1 b:first-child{animation:slam .55s .75s cubic-bezier(.6,0,1,.6) both,sh 2s linear infinite}
@@ -115,15 +122,15 @@ Promise.all([].slice.call(s.querySelectorAll('img')).map(function(i){return i.de
 <div class="app">
 <aside class="side" id="side">
  <div class="brand"><i>GF</i><div><b>Game Of Fantasy</b><small>مسابقات ومقارنات</small></div></div>
- <button class="it" data-go="prof"><span class="av" style="background:#06b6d4">👤</span><span class="t" id="pn">بروفايلي</span></button>
- <button class="it" data-go="home"><span class="av" style="background:#8b5cf6">⌂</span><span class="t">الرئيسية</span></button>
+ <button class="it" data-go="prof"><span class="av" style="background:#06b6d4"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span><span class="t" id="pn">بروفايلي</span></button>
+ <button class="it" data-go="home"><span class="av" style="background:#8b5cf6"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><span class="t">الرئيسية</span></button>
  <div class="sec">المسابقات</div>
  <div class="nav" id="nav"></div>
  <button class="it add" id="addc">＋ إضافة مسابقة</button>
  <div class="sec">خاص بيك</div>
- <button class="it" data-go="feed"><span class="av" style="background:#ef4444">🔔</span><span class="t">التايم لاين</span></button>
- <button class="it" data-go="mine"><span class="av" style="background:#f59e0b">★</span><span class="t">مقارناتي</span><span class="bd" id="mc">0</span></button>
- <button class="it" data-go="admin"><span class="av" style="background:#64748b">⚙</span><span class="t">الإدارة</span></button>
+ <button class="it" data-go="feed"><span class="av" style="background:#ef4444"><svg class="i" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4"/></svg></span><span class="t">التايم لاين</span></button>
+ <button class="it" data-go="mine"><span class="av" style="background:#f59e0b"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.3l1.1-6.2L3 9.7l6.2-.9z"/></svg></span><span class="t">مقارناتي</span><span class="bd" id="mc">0</span></button>
+ <button class="it" data-go="admin"><span class="av" style="background:#64748b"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><span class="t">الإدارة</span></button>
 </aside>
 <div class="ov" id="ov"></div>
 <main class="main">
@@ -134,10 +141,11 @@ Promise.all([].slice.call(s.querySelectorAll('img')).map(function(i){return i.de
  <section class="view" id="v-admin"></section>
  <section class="view" id="v-prof"></section>
  <section class="view" id="v-feed"></section>
+ <nav class="dock"><button data-go="home"><span><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span>الرئيسية</button><button id="dc"><span><svg class="i" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 20h8"/></svg></span>المسابقات</button><button data-go="mine"><span><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.3l1.1-6.2L3 9.7l6.2-.9z"/></svg></span>مقارناتي</button><button data-go="feed"><span><svg class="i" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4"/></svg></span>التايم لاين</button><button data-go="prof"><span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>بروفايلي</button></nav>
 </main></div>
 <div class="cta" id="cta"><div><span id="ctat"></span><button class="btn g" id="ctac">مسح</button><button class="btn" id="ctag">قارن ⚡</button></div></div>
 <div class="toast" id="toast"></div>
-<script src="feed.js"></script>
+<script src="push-config.js"></script><script src="feed.js"></script><script src="push.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)},E=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 function G(fn,a,ok,er){var r=google.script.run.withSuccessHandler(ok||function(){}).withFailureHandler(er||function(x){toast('⚠️ '+(x&&x.message||'حصل خطأ'))});r[fn].apply(r,a||[])}
@@ -155,11 +163,12 @@ $('skb').onclick=function(){skin((+document.documentElement.dataset.skin||1)%5+1
 skin(ls('gofhub_skin')||'1',1);
 /* قائمة جانبية */
 function drawer(o){$('side').classList.toggle('open',o);$('ov').classList.toggle('on',o)}
-$('mb').onclick=function(){drawer(true)};$('ov').onclick=function(){drawer(false)};
+$('mb').onclick=$('dc').onclick=function(){drawer(true)};$('ov').onclick=function(){drawer(false)};
 function side(){
   $('nav').innerHTML=S.cs.map(function(c){return '<button class="it'+(S.view==='c'&&S.cur===c.id?' on':'')+'" data-c="'+E(c.id)+'"><span class="av" style="background:'+hue(c.name)+'">'+E(c.name.charAt(0))+'</span><span class="t">'+E(c.name)+'</span><span class="bd">'+c.teams+'</span></button>'}).join('');
   document.querySelectorAll('[data-go]').forEach(function(b){b.classList.toggle('on',S.view===b.dataset.go)});
   $('mc').textContent=mine().length;
+  $('dc').classList.toggle('on',S.view==='c');
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-c]');if(b&&b.closest('#side')){openC(b.dataset.c);return}
@@ -180,7 +189,7 @@ function home(){
   S.cs.map(function(c){return '<div class="card tm" data-c="'+E(c.id)+'" onclick="openC(this.dataset.c)"><span class="av" style="background:'+hue(c.name)+';width:42px;height:42px;font-size:1rem">'+E(c.name.charAt(0))+'</span><div><div class="n">'+E(c.name)+'</div><div class="m">'+c.teams+' ليغ مسجل</div></div></div>'}).join('')+'</div>'+(S.cs.length?'':'<div class="emp">لسه مفيش مسابقات.<br>اضغط «إضافة مسابقة» من القائمة وابدأ.</div>');
 }
 $('addc').onclick=function(){
-  var n=prompt('اسم المسابقة الجديدة (مثال: Game Of Fantasy ):');if(!n||!n.trim())return;
+  var n=prompt('اسم المسابقة الجديدة (مثال: كريزي فانتازي):');if(!n||!n.trim())return;
   G('hubAddContest',[n],function(r){S.cs=r.list;ls('gofhub_cs',JSON.stringify(S.cs));toast('✅ تمت الإضافة');openC(r.id)});
 };
 function openC(id){
