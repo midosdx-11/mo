@@ -51,13 +51,12 @@ function feedApply(d, list) {
     list.forEach(function (m) {
       var x = d.teams[m.t1], y = d.teams[m.t2];
       if (!x || !y) return;
-      var weap = function (p, q) {
-        return Object.keys(p.w).filter(function (id) { return p.w[id] > (q.w[id] || 0) && d.names[id]; })
-          .map(function (id) { return d.names[id][0] + ' ×' + (p.w[id] - (q.w[id] || 0)); }).join('، ');
-      };
-      rows.push(x.name + ' ' + x.total + ' - ' + y.total + ' ' + y.name);
-      if (weap(x, y)) rows.push('⚔️ ' + x.name + ': ' + weap(x, y));
-      if (weap(y, x)) rows.push('⚔️ ' + y.name + ': ' + weap(y, x));
+      // النتيجة بس: كل فريق في سطر، وخط بين المقارنات
+      if (rows.length) rows.push('──────────');
+      var cs = (S.cs || []).filter(function (c) { return String(c.id) === String(m.c); })[0];
+      rows.push('🏆 ' + (cs ? cs.name : 'مقارنة عامة'));
+      rows.push((x.total > y.total ? '🟢 ' : '⚪ ') + x.name + ' : ' + x.total);
+      rows.push((y.total > x.total ? '🟢 ' : '⚪ ') + y.name + ' : ' + y.total);
     });
     if (rows.length) { add.push({ ts: now, h: ended ? '🏁 السكورات بعد الماتشات' : '📊 سكورات مقارناتي', l: rows, s: 1 }); ls('gof_scoreTs', now); }
   }
@@ -113,14 +112,14 @@ function bubble(x) {
   }
   var b = document.createElement('div');
   b.style.cssText = 'pointer-events:auto;cursor:pointer;background:rgba(13,20,40,.95);color:#fff;border:1px solid #22d3ee;border-radius:18px;padding:10px 16px;box-shadow:0 10px 30px #0007;font-size:.86rem;line-height:1.8;direction:rtl;transition:transform .35s,opacity .35s';
-  var more = x.l.length > 4 ? '<div>…</div>' : '';
-  b.innerHTML = '<b style="font-weight:600">' + E(x.h) + '</b>' + x.l.slice(0, 4).map(function (l) { return '<div><bdi>' + E(l) + '</bdi></div>'; }).join('') + more;
+  var max = x.s ? 40 : 4, more = x.l.length > max ? '<div>…</div>' : '';
+  b.innerHTML = '<b style="font-weight:600">' + E(x.h) + '</b>' + x.l.slice(0, max).map(function (l) { return '<div><bdi>' + E(l) + '</bdi></div>'; }).join('') + more;
   var hide = function () { b.style.opacity = 0; b.style.transform = 'translateY(-30px)'; setTimeout(function () { b.remove(); }, 400); };
   b.onclick = function () { hide(); show('feed'); };
   b.style.opacity = 0; b.style.transform = 'translateY(-30px)';
   box.appendChild(b);
   requestAnimationFrame(function () { requestAnimationFrame(function () { b.style.opacity = 1; b.style.transform = 'none'; }); });
-  setTimeout(hide, 6000);
+  setTimeout(hide, x.s ? 10000 : 6000);
 }
 /* ملء الشاشة: المتصفح بيشترط لمسة من المستخدم */
 document.addEventListener('click', function () {
