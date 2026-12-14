@@ -59,7 +59,7 @@ table{width:100%;border-collapse:collapse;font-size:.82rem}.hc{display:none}
 .tw{overflow:auto;background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:6px 10px;margin-bottom:16px}
 h3{font-size:.95rem;font-weight:600;margin:6px 0 10px}
 .ov{position:fixed;inset:0;background:rgba(5,10,20,.5);z-index:20;display:none}
-.toast{position:fixed;bottom:80px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#111;color:#fff;padding:10px 18px;border-radius:99px;font-size:.84rem;opacity:0;transition:.25s;z-index:50;pointer-events:none}.toast.on{opacity:1}
+.toast{position:fixed;bottom:80px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#111;color:#fff;padding:10px 18px;border-radius:99px;font-size:.84rem;opacity:0;transition:.25s;z-index:100;pointer-events:none}.toast.on{opacity:1}
 @media(max-width:860px){.side{position:fixed;inset-block:0;inset-inline-start:0;transform:translateX(105%);width:84%;max-width:320px}.side.open{transform:none;box-shadow:var(--sh)}.side.open~.ov,.ov.on{display:block}#mb{display:grid}}
 #gate{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}#gate[hidden]{display:none}
 .box{max-width:400px;width:100%;margin:30px auto;text-align:center;display:flex;flex-direction:column;gap:10px}
@@ -156,7 +156,7 @@ function home(){
   S.cs.map(function(c){return '<div class="card tm" data-c="'+E(c.id)+'" onclick="openC(this.dataset.c)"><span class="av" style="background:'+hue(c.name)+';width:42px;height:42px;font-size:1rem">'+E(c.name.charAt(0))+'</span><div><div class="n">'+E(c.name)+'</div><div class="m">'+c.teams+' ليغ مسجل</div></div></div>'}).join('')+'</div>'+(S.cs.length?'':'<div class="emp">لسه مفيش مسابقات.<br>اضغط «إضافة مسابقة» من القائمة وابدأ.</div>');
 }
 $('addc').onclick=function(){
-  var n=prompt('اسم المسابقة الجديدة (مثال: Game Of Fantasy):');if(!n||!n.trim())return;
+  var n=prompt('اسم المسابقة الجديدة (مثال: Game Of Fantasy ):');if(!n||!n.trim())return;
   G('hubAddContest',[n],function(r){S.cs=r.list;ls('gofhub_cs',JSON.stringify(S.cs));toast('✅ تمت الإضافة');openC(r.id)});
 };
 function openC(id){
