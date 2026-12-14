@@ -65,8 +65,9 @@ function feedApply(d, list) {
   if (!add.length) return;
   ls('gof_feed', JSON.stringify(add.reverse().concat(feed).slice(0, 300)));
   var mineNews = add.filter(function (x) { return x.l.length; });
+  // فقاعات من فوق لأي حد مش فاتح التايم لاين
+  if (S.view !== 'feed') mineNews.slice(0, 3).forEach(bubble);
   if (mineNews.length && ls('gof_notif') === '1') {
-    toast(mineNews[0].h);
     if (window.Notification && Notification.permission === 'granted' && navigator.serviceWorker)
       navigator.serviceWorker.ready.then(function (r) { mineNews.slice(0, 4).forEach(function (x) { r.showNotification(x.h, { body: x.l.join('\n'), icon: 'icon-192.png' }); }); });
   }
@@ -101,3 +102,29 @@ document.addEventListener('click', function (e) {
   if (tab) { ls('gof_only', tab.dataset.ft); drawFeed(); }
   if (c) { var x = fGet('gof_feed', [])[+c.dataset.fc]; navigator.clipboard.writeText(x.h + '\n' + x.l.join('\n')).then(function () { toast('✅ اتنسخت'); }); }
 });
+
+/* الفقاعات المنبثقة */
+function bubble(x) {
+  var box = document.getElementById('bubs');
+  if (!box) {
+    box = document.createElement('div'); box.id = 'bubs';
+    box.style.cssText = 'position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;margin:auto;max-width:420px;z-index:90;display:flex;flex-direction:column;gap:8px;pointer-events:none';
+    document.body.appendChild(box);
+  }
+  var b = document.createElement('div');
+  b.style.cssText = 'pointer-events:auto;cursor:pointer;background:rgba(13,20,40,.95);color:#fff;border:1px solid #22d3ee;border-radius:18px;padding:10px 16px;box-shadow:0 10px 30px #0007;font-size:.86rem;line-height:1.8;direction:rtl;transition:transform .35s,opacity .35s';
+  var more = x.l.length > 4 ? '<div>…</div>' : '';
+  b.innerHTML = '<b style="font-weight:600">' + E(x.h) + '</b>' + x.l.slice(0, 4).map(function (l) { return '<div><bdi>' + E(l) + '</bdi></div>'; }).join('') + more;
+  var hide = function () { b.style.opacity = 0; b.style.transform = 'translateY(-30px)'; setTimeout(function () { b.remove(); }, 400); };
+  b.onclick = function () { hide(); show('feed'); };
+  b.style.opacity = 0; b.style.transform = 'translateY(-30px)';
+  box.appendChild(b);
+  requestAnimationFrame(function () { requestAnimationFrame(function () { b.style.opacity = 1; b.style.transform = 'none'; }); });
+  setTimeout(hide, 6000);
+}
+/* ملء الشاشة: المتصفح بيشترط لمسة من المستخدم */
+document.addEventListener('click', function () {
+  var d = document.documentElement;
+  if (!document.fullscreenElement && d.requestFullscreen && matchMedia('(pointer: coarse)').matches)
+    d.requestFullscreen({ navigationUI: 'hide' }).catch(function () {});
+}, { once: true, capture: true });
