@@ -240,12 +240,14 @@ $('ctac').onclick=function(){S.sel=[];names()};
 $('ctag').onclick=function(){var a=S.sel.slice();S.sel=[];tab('cmp');send(S.cur,{type:'cmp',t1:a[0],t2:a[1]})};
 /* مقارناتي */
 function drawMine(){
-  var l=mine();$('v-mine').innerHTML=l.length?'<div class="grid">'+l.map(function(m,i){return '<div class="card"><div class="m" style="color:var(--mu);font-size:.72rem;margin-bottom:6px">'+E(cName(m.c))+' · '+new Date(m.ts).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'</div><div class="n" style="font-weight:500;line-height:1.8;margin-bottom:10px"><bdi>'+E(m.n1||m.t1)+'</bdi> × <bdi>'+E(m.n2||m.t2)+'</bdi></div><div style="display:flex;gap:8px"><button class="btn" data-o="'+i+'">فتح</button><button class="btn g" data-d="'+i+'">حذف</button></div></div>'}).join('')+'</div>':'<div class="emp">لسه مفيش مقارنات.<br>أي مقارنة هتفتحها في أي مسابقة هتتجمع هنا ⭐</div>';
+  var l=mine(),bl=bells(),nb=l.filter(function(m){return bl.indexOf(m.id)>-1}).length;
+  $('v-mine').innerHTML=l.length?'<div class="bh">'+(nb?'🔔 الإشعارات للمقارنات المتعلّمة بس ('+nb+' من 12)':'دوس 🔕 على المقارنات اللي عايز إشعاراتها. من غير اختيار بتجيلك آخر 12')+'</div><div class="grid">'+l.map(function(m,i){return '<div class="card"><div class="m" style="color:var(--mu);font-size:.72rem;margin-bottom:6px">'+E(cName(m.c))+' · '+new Date(m.ts).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'</div><div class="n" style="font-weight:500;line-height:1.8;margin-bottom:10px"><bdi>'+E(m.n1||m.t1)+'</bdi> × <bdi>'+E(m.n2||m.t2)+'</bdi></div><div style="display:flex;gap:8px"><button class="btn" data-o="'+i+'">فتح</button><button class="btn g" data-d="'+i+'">حذف</button><button class="btn'+(bl.indexOf(m.id)>-1?'':' g')+'" data-b="'+i+'" title="إشعارات المقارنة دي">'+(bl.indexOf(m.id)>-1?'🔔':'🔕')+'</button></div></div>'}).join('')+'</div>':'<div class="emp">لسه مفيش مقارنات.<br>أي مقارنة هتفتحها في أي مسابقة هتتجمع هنا ⭐</div>';
 }
 $('v-mine').onclick=function(e){
-  var l=mine(),o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]');
+  var l=mine(),o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]'),bb=e.target.closest('[data-b]');
+  if(bb){bellToggle(l[+bb.dataset.b].id);drawMine();return}
   if(o){if(!needProf(function(){show('mine')}))return;var m=l[+o.dataset.o];if(!S.cs.some(function(c){return c.id===m.c})){toast('المسابقة دي اتشالت');return}openC(m.c);send(m.c,{type:'cmp',t1:m.t1,t2:m.t2})}
-  if(d){l.splice(+d.dataset.d,1);ls('gofhub_mine',JSON.stringify(l));drawMine();side()}
+  if(d){l.splice(+d.dataset.d,1);ls('gofhub_mine',JSON.stringify(l));drawMine();side();if(window.pushSync)pushSync()}
 };
 /* الإدارة */
 var AK=function(){return sessionStorage.getItem('gofhub_ak')||''};
