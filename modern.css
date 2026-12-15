@@ -93,3 +93,14 @@ html body{background:var(--bg)}
   .dock button.on span{color:var(--on)}
   .app~.cta{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 }
+
+/* صور المسابقات */
+.av{position:relative;overflow:hidden}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ci{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:230px}
+.ci .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:0 0 auto}
+.ci .inp{flex:1;min-width:130px;margin:0}
+.ci label.btn{cursor:pointer}
+.nmc{min-width:140px}
+#gadm td:last-child{white-space:normal!important}
+#gadm td .btn{padding:6px 10px;margin:2px;font-size:.72rem}
