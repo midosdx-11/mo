@@ -161,11 +161,13 @@ var SKN=['سماوي نظيف','ميدنايت نيون','ملعب أخضر','ل
 function skin(n,quiet){n=String(n);document.documentElement.dataset.skin=n;ls('gofhub_skin',n);Object.keys(S.fr).forEach(function(k){send(k,{type:'skin',skin:n})});if(!quiet)toast('🎨 '+n+' · '+SKN[n-1])}
 $('skb').onclick=function(){skin((+document.documentElement.dataset.skin||1)%5+1)};
 skin(ls('gofhub_skin')||'1',1);
+/* صورة المسابقة فوق الحرف، ولو اللينك باظ الحرف بيفضل */
+function pic(c){return c.img?'<img src="'+E(c.img)+'" alt="" onerror="this.remove()">':''}
 /* قائمة جانبية */
 function drawer(o){$('side').classList.toggle('open',o);$('ov').classList.toggle('on',o)}
 $('mb').onclick=$('dc').onclick=function(){drawer(true)};$('ov').onclick=function(){drawer(false)};
 function side(){
-  $('nav').innerHTML=S.cs.map(function(c){return '<button class="it'+(S.view==='c'&&S.cur===c.id?' on':'')+'" data-c="'+E(c.id)+'"><span class="av" style="background:'+hue(c.name)+'">'+E(c.name.charAt(0))+'</span><span class="t">'+E(c.name)+'</span><span class="bd">'+c.teams+'</span></button>'}).join('');
+  $('nav').innerHTML=S.cs.map(function(c){return '<button class="it'+(S.view==='c'&&S.cur===c.id?' on':'')+'" data-c="'+E(c.id)+'"><span class="av" style="background:'+hue(c.name)+'">'+E(c.name.charAt(0))+pic(c)+'</span><span class="t">'+E(c.name)+'</span><span class="bd">'+c.teams+'</span></button>'}).join('');
   document.querySelectorAll('[data-go]').forEach(function(b){b.classList.toggle('on',S.view===b.dataset.go)});
   $('mc').textContent=mine().length;
   $('dc').classList.toggle('on',S.view==='c');
@@ -186,10 +188,10 @@ function show(v){
 }
 function home(){
   $('v-home').innerHTML='<div class="hero"><h2>أهلاً في مسابقات Game Of Fantasy 👋</h2><p>اختار مسابقة من القائمة وقارن بين أي ليغين. أي ليغ بتكتبه بيتسجل تلقائي باسمه ويظهر للكل في تبويب الأسماء.</p></div><div class="grid">'+
-  S.cs.map(function(c){return '<div class="card tm" data-c="'+E(c.id)+'" onclick="openC(this.dataset.c)"><span class="av" style="background:'+hue(c.name)+';width:42px;height:42px;font-size:1rem">'+E(c.name.charAt(0))+'</span><div><div class="n">'+E(c.name)+'</div><div class="m">'+c.teams+' ليغ مسجل</div></div></div>'}).join('')+'</div>'+(S.cs.length?'':'<div class="emp">لسه مفيش مسابقات.<br>اضغط «إضافة مسابقة» من القائمة وابدأ.</div>');
+  S.cs.map(function(c){return '<div class="card tm" data-c="'+E(c.id)+'" onclick="openC(this.dataset.c)"><span class="av" style="background:'+hue(c.name)+';width:42px;height:42px;font-size:1rem">'+E(c.name.charAt(0))+pic(c)+'</span><div><div class="n">'+E(c.name)+'</div><div class="m">'+c.teams+' ليغ مسجل</div></div></div>'}).join('')+'</div>'+(S.cs.length?'':'<div class="emp">لسه مفيش مسابقات.<br>اضغط «إضافة مسابقة» من القائمة وابدأ.</div>');
 }
 $('addc').onclick=function(){
-  var n=prompt('اسم المسابقة الجديدة (مثال: كريزي فانتازي):');if(!n||!n.trim())return;
+  var n=prompt('اسم المسابقة الجديدة (مثال: Game Of Fantasy):');if(!n||!n.trim())return;
   G('hubAddContest',[n],function(r){S.cs=r.list;ls('gofhub_cs',JSON.stringify(S.cs));toast('✅ تمت الإضافة');openC(r.id)});
 };
 function openC(id){
@@ -257,7 +259,7 @@ var AD=null;
 function AC(){try{return JSON.parse(ls('gofhub_acols')||'["l"]')}catch(e){return['l']}}
 function drawAdmin(d){
   setTimeout(gateAdmin);AD=d;var opt=function(sel){return d.contests.map(function(c){return '<option value="'+E(c.id)+'"'+(c.id===sel?' selected':'')+'>'+E(c.name)+'</option>'}).join('')};
-  $('v-admin').innerHTML='<h3>المسابقات</h3><div class="tw"><table><tr><th>الاسم</th><th>مخفية</th><th></th></tr>'+d.contests.map(function(c,i){return '<tr data-ci="'+i+'"><td><input class="inp" value="'+E(c.name)+'"></td><td><input type="checkbox"'+(c.hidden?' checked':'')+'></td><td><button class="btn" data-cs="'+i+'">حفظ</button></td></tr>'}).join('')+'</table></div>'+
+  $('v-admin').innerHTML='<h3>المسابقات</h3><div class="tw"><table><tr><th>الصورة</th><th>الاسم</th><th>مخفية</th><th></th></tr>'+d.contests.map(function(c,i){return '<tr data-ci="'+i+'"><td><div class="ci"><span class="av" style="background:'+hue(c.name)+'">'+E(c.name.charAt(0))+pic(c)+'</span><input class="inp" data-url="'+i+'" dir="ltr" placeholder="لينك مباشر https://" value="'+E(c.img.indexOf('data:')===0?'':c.img)+'"><button class="btn" data-iu="'+i+'">حط اللينك</button><label class="btn g">⬆ رفع<input type="file" accept="image/*" data-up="'+i+'" hidden></label>'+(c.img?'<button class="btn r" data-ix="'+i+'">شيل</button>':'')+'</div></td><td><input class="inp nmc" value="'+E(c.name)+'"></td><td><input type="checkbox"'+(c.hidden?' checked':'')+'></td><td><button class="btn" data-cs="'+i+'">حفظ</button></td></tr>'}).join('')+'</table></div>'+
   (function(){
     var hid=AC(),cl=function(k){return hid.indexOf(k)>-1?' hc':''};
     var cdef=[['n','اسم التيم'],['c','المسابقة'],['r','النوع · ID'],['u','مرات'],['l','آخر استخدام']];
@@ -268,9 +270,29 @@ $('v-admin').addEventListener('change',function(e){var k=e.target.dataset&&e.tar
 $('v-admin').addEventListener('input',function(e){if(e.target.id!=='aq')return;var q=e.target.value.toLowerCase();document.querySelectorAll('#at tr[data-ti]').forEach(function(r){r.style.display=(r.textContent+r.querySelector('input').value).toLowerCase().indexOf(q)>-1?'':'none'})});
 $('v-admin').addEventListener('click',function(e){
   var cs=e.target.closest('[data-cs]'),ts=e.target.closest('[data-ts]'),td=e.target.closest('[data-td]');
-  if(cs){var r=cs.closest('tr'),c=AD.contests[+cs.dataset.cs];G('hubAdminContest',[AK(),c.id,r.querySelector('input').value,r.querySelector('input[type=checkbox]').checked],function(){toast('✅ اتحفظ');refreshCs();admin()})}
+  if(cs){var r=cs.closest('tr'),c=AD.contests[+cs.dataset.cs];G('hubAdminContest',[AK(),c.id,r.querySelector('.nmc').value,r.querySelector('input[type=checkbox]').checked],function(){toast('✅ اتحفظ');refreshCs();admin()})}
   if(ts){var r2=ts.closest('tr'),t=AD.teams[+ts.dataset.ts];G('hubAdminSaveTeam',[AK(),t.cid,t.ref,r2.querySelector('input').value,r2.querySelector('select').value],function(){toast('✅ اتحفظ');S.teams={};refreshCs();admin()})}
   if(td){var t2=AD.teams[+td.dataset.td];if(!confirm('تحذف «'+(t2.name||t2.auto)+'» من المسابقة؟'))return;G('hubAdminDelTeam',[AK(),t2.cid,t2.ref],function(){toast('🗑 اتحذف');S.teams={};refreshCs();admin()})}
+});
+/* صور المسابقات من الإدارة */
+function setImg(i,img){G('hubAdminImage',[AK(),AD.contests[i].id,img],function(){toast(img?'✅ الصورة اتحفظت':'🗑 الصورة اتشالت');refreshCs();admin()})}
+// بنقص الصورة مربع ونصغرها عشان تتحفظ في خانة في الشيت
+function shrink(file,done){
+  var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){
+    var m=Math.min(im.width,im.height),cv=document.createElement('canvas'),x=cv.getContext('2d'),out,size=200;
+    cv.width=cv.height=size;x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,size,size);
+    out=cv.toDataURL('image/webp',.85);
+    if(out.length>45000){x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,size,size);out=cv.toDataURL('image/jpeg',.8)}
+    URL.revokeObjectURL(u);done(out);
+  };
+  im.onerror=function(){toast('⚠️ الملف ده مش صورة')};im.src=u;
+}
+$('v-admin').addEventListener('change',function(e){var i=e.target.dataset&&e.target.dataset.up;if(i===undefined||!e.target.files[0])return;shrink(e.target.files[0],function(d){setImg(+i,d)})});
+$('v-admin').addEventListener('click',function(e){
+  var u=e.target.closest('[data-iu]'),x=e.target.closest('[data-ix]');
+  if(u){var v=u.parentNode.querySelector('[data-url]').value.trim();if(v.indexOf('https://')!==0){toast('اكتب لينك يبدأ بـ https://');return}setImg(+u.dataset.iu,v)}
+  if(x&&confirm('تشيل صورة المسابقة؟'))setImg(+x.dataset.ix,'');
 });
 /* البروفايل (إلزامي قبل المقارنات) */
 function prof(){try{return JSON.parse(ls('gofhub_prof')||'null')}catch(e){return null}}
@@ -283,7 +305,7 @@ function drawProf(){
   $('pok').onclick=function(){
     var n=$('p1').value.trim(),t=$('p2').value.trim();if(n.length<2||t.length<2){toast('اكتب اسمك واسم فريقك');return}
     var uid=p.uid||Date.now().toString(36)+Math.random().toString(36).slice(2,8),b=this;b.disabled=true;
-    G('profileSave',[uid,n,t],function(){ls('gofhub_prof',JSON.stringify({uid:uid,n:n,t:t}));pLabel();toast('✅ اتحفظ');var f=after;after=null;if(f)f();else show('home')},function(x){b.disabled=false;toast('⚠️ '+x.message)});
+    G('profileSave',[uid,n,t],function(){ls('gofhub_prof',JSON.stringify({uid:uid,n:n,t:t}));pLabel();visit();toast('✅ اتحفظ');var f=after;after=null;if(f)f();else show('home')},function(x){b.disabled=false;toast('⚠️ '+x.message)});
   };
 }
 /* اللينكات المؤقتة */
@@ -292,20 +314,24 @@ function gateAdmin(){
   G('hubAdminGate',[AK()],function(d){
     var old=$('gadm');if(old)old.remove();
     var w=document.createElement('div');w.id='gadm';
-    w.innerHTML='<h3>لينك بوقت محدد</h3><div class="srch" style="flex-wrap:wrap"><input class="inp" id="ll" placeholder="اسم اللينك" style="flex:2;min-width:140px"><input class="inp" id="lv" type="number" min="1" value="24" style="width:90px"><select class="inp" id="lu" style="width:110px"><option value="1">دقيقة</option><option value="60" selected>ساعة</option><option value="1440">يوم</option></select><button class="btn" data-mk="1">اعمل لينك</button></div><div class="tw"><table><tr><th>الاسم</th><th>بينتهي</th><th></th></tr>'+d.links.map(function(l){var on=!l.off&&l.exp>Date.now();return '<tr><td>'+E(l.label)+'</td><td>'+(on?new Date(l.exp).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'منتهي')+'</td><td style="white-space:nowrap">'+(on?'<button class="btn" data-lc="'+E(l.tok)+'">نسخ</button> <button class="btn r" data-lx="'+E(l.tok)+'">إيقاف</button>':'')+'</td></tr>'}).join('')+'</table></div><h3>الأعضاء المسجلين ('+d.people.length+')</h3><div class="tw"><table><tr><th>الاسم</th><th>الفريق</th></tr>'+d.people.map(function(x){return '<tr><td>'+E(x.name)+'</td><td>'+E(x.team)+'</td></tr>'}).join('')+'</table></div>';
+    w.innerHTML='<h3>لينك بوقت محدد</h3><div class="srch" style="flex-wrap:wrap"><input class="inp" id="ll" placeholder="اسم اللينك" style="flex:2;min-width:140px"><input class="inp" id="lv" type="number" min="1" value="24" style="width:90px"><select class="inp" id="lu" style="width:110px"><option value="1">دقيقة</option><option value="60" selected>ساعة</option><option value="1440">يوم</option></select><button class="btn" data-mk="1">اعمل لينك</button></div><div class="tw"><table><tr><th>الاسم</th><th>بينتهي</th><th></th></tr>'+d.links.map(function(l){var on=!l.off&&l.exp>Date.now();return '<tr><td>'+E(l.label)+'</td><td>'+(on?new Date(l.exp).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'منتهي')+'</td><td style="white-space:nowrap">'+(on?'<button class="btn" data-lc="'+E(l.tok)+'">نسخ</button> <button class="btn g" data-lx="'+E(l.tok)+'">إيقاف</button> ':'')+'<button class="btn" data-lr="'+E(l.tok)+'">تجديد</button> <button class="btn r" data-ld="'+E(l.tok)+'">حذف</button></td></tr>'}).join('')+'</table></div><h3>الأعضاء المسجلين ('+d.people.length+')</h3><div class="tw"><table><tr><th>الاسم</th><th>الفريق</th><th>مرات الدخول</th><th>آخر دخول</th></tr>'+d.people.map(function(x){return '<tr><td>'+E(x.name)+'</td><td>'+E(x.team)+'</td><td>'+(x.visits||0)+'</td><td style="white-space:nowrap">'+(x.last?new Date(x.last).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—')+'</td></tr>'}).join('')+'</table></div>';
     $('v-admin').prepend(w);
   });
 }
 function copy(t){var u=linkOf(t);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('✅ اللينك اتنسخ')},function(){prompt('انسخ اللينك:',u)})}
 $('v-admin').addEventListener('click',function(e){
   var c=e.target.closest('[data-lc]'),x=e.target.closest('[data-lx]'),m=e.target.closest('[data-mk]');
+  var rn=e.target.closest('[data-lr]'),del=e.target.closest('[data-ld]');
+  if(rn&&confirm('تجدد اللينك بـ '+$('lv').value+' '+$('lu').selectedOptions[0].text+'؟ (المدة من الخانة اللي فوق)'))G('hubAdminRenewLink',[AK(),rn.dataset.lr,$('lv').value*$('lu').value],function(){toast('✅ اتجدد');gateAdmin()});
+  if(del&&confirm('تحذف اللينك ده خالص؟'))G('hubAdminDelLink',[AK(),del.dataset.ld],function(){toast('🗑 اتحذف');gateAdmin()});
   if(c)copy(c.dataset.lc);
   if(x&&confirm('توقف اللينك ده؟'))G('hubAdminStopLink',[AK(),x.dataset.lx],gateAdmin);
   if(m){m.disabled=true;G('hubAdminNewLink',[AK(),$('ll').value,$('lv').value*$('lu').value],function(t){copy(t);gateAdmin()},function(er){m.disabled=false;toast('⚠️ '+er.message)})}
 });
 /* القفل */
-var started=false,expT;
-function unlock(){$('gate').hidden=true;pLabel();if(!started){started=true;side();home();refreshCs()}feedStart()}
+var started=false,expT,seenAt=0;
+function visit(){var p=prof();if(p&&p.uid&&Date.now()-seenAt>30*60000){seenAt=Date.now();G('profileVisit',[p.uid],null,function(){seenAt=0})}}
+function unlock(){$('gate').hidden=true;pLabel();if(!started){started=true;side();home();refreshCs()}visit();feedStart()}
 function gofLock(msg){
   $('gate').hidden=false;
   $('gbox').innerHTML='<div style="font-size:2rem">🔒</div><h3>'+E(msg||'اللينك انتهى أو مش صحيح')+'</h3><input class="inp" id="gl" placeholder="الصق اللينك الجديد هنا"><button class="btn" id="gok">دخول</button><button class="btn g" id="gad">دخول الإدارة</button>';
