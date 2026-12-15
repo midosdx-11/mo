@@ -1,13 +1,27 @@
 /* التايم لاين: أحداث اللعيبة وتأثيرها على مقارناتي، وسكورات كل ربع ساعة */
 var feedT, feedBusy = false;
 function fGet(k, d) { try { return JSON.parse(ls(k)) || d; } catch (e) { return d; } }
+/* المقارنات اللي ليها إشعارات: اللي متعلّم عليها بالجرس، ولو مفيش يبقى آخر 12 */
+function bells() { return fGet('gofhub_bell', []); }
+function watched() {
+  var b = bells(), l = mine(), s = l.filter(function (m) { return b.indexOf(m.id) > -1; });
+  return (s.length ? s : l).slice(0, 12);
+}
+function bellToggle(id) {
+  var ids = mine().map(function (m) { return m.id; }), b = bells().filter(function (x) { return ids.indexOf(x) > -1; }), i = b.indexOf(id);
+  if (i > -1) b.splice(i, 1);
+  else if (b.length >= 12) { toast('أقصى حاجة 12 مقارنة، شيل الجرس من واحدة الأول'); return; }
+  else b.push(id);
+  ls('gofhub_bell', JSON.stringify(b));
+  if (window.pushSync) pushSync();
+}
 function feedStart() { if (!feedT) feedPoll(); }
 function feedPoll() {
   clearTimeout(feedT); feedT = 1;
   if (feedBusy) return;
   feedBusy = true;
   var again = function (ms) { feedBusy = false; feedT = setTimeout(feedPoll, ms); };
-  var list = mine().slice(0, 12);
+  var list = watched();
   G('liveFeed', [list.map(function (m) { return [m.t1, m.t2]; })], function (d) {
     feedApply(d, list); again(d.playing ? 60000 : 300000);
   }, function () { again(120000); });
@@ -46,7 +60,7 @@ function feedApply(d, list) {
     add.push({ ts: now, h: ev.join(' + ') + ' · ' + p[0], l: lines });
   });
   var last = +ls('gof_scoreTs') || 0, ended = old && old.playing && !d.playing;
-  if (list.length && ((d.after30 && now - last >= 15 * 60000) || ended)) {
+  if (list.length && ((d.after30 && now - last >= 30 * 60000) || ended)) {
     var rows = [];
     list.forEach(function (m) {
       var x = d.teams[m.t1], y = d.teams[m.t2];
