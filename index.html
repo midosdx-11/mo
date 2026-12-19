@@ -129,7 +129,7 @@ Promise.all([].slice.call(s.querySelectorAll('img')).map(function(i){return i.de
  <button class="it add" id="addc">＋ إضافة مسابقة</button>
  <div class="sec">خاص بيك</div>
  <button class="it" data-go="feed"><span class="av" style="background:#ef4444"><svg class="i" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4"/></svg></span><span class="t">التايم لاين</span></button>
- <button class="it" data-go="mine"><span class="av" style="background:#f59e0b"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.3l1.1-6.2L3 9.7l6.2-.9z"/></svg></span><span class="t"> مقارناتي </span><span class="bd" id="mc">0</span></button>
+ <button class="it" data-go="mine"><span class="av" style="background:#f59e0b"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.3l1.1-6.2L3 9.7l6.2-.9z"/></svg></span><span class="t">مقارناتي</span><span class="bd" id="mc">0</span></button>
  <button class="it" data-go="admin"><span class="av" style="background:#64748b"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><span class="t">الإدارة</span></button>
 </aside>
 <div class="ov" id="ov"></div>
@@ -191,7 +191,7 @@ function home(){
   S.cs.map(function(c){return '<div class="card tm" data-c="'+E(c.id)+'" onclick="openC(this.dataset.c)"><span class="av" style="background:'+hue(c.name)+';width:42px;height:42px;font-size:1rem">'+E(c.name.charAt(0))+pic(c)+'</span><div><div class="n">'+E(c.name)+'</div><div class="m">'+c.teams+' ليغ مسجل</div></div></div>'}).join('')+'</div>'+(S.cs.length?'':'<div class="emp">لسه مفيش مسابقات.<br>اضغط «إضافة مسابقة» من القائمة وابدأ.</div>');
 }
 $('addc').onclick=function(){
-  var n=prompt('اسم المسابقة الجديدة (مثال: Game Of Fantasy):');if(!n||!n.trim())return;
+  var n=prompt('اسم المسابقة الجديدة (مثال: كريزي فانتازي):');if(!n||!n.trim())return;
   G('hubAddContest',[n],function(r){S.cs=r.list;ls('gofhub_cs',JSON.stringify(S.cs));toast('✅ تمت الإضافة');openC(r.id)});
 };
 function openC(id){

@@ -21,7 +21,7 @@
     Promise.all([messaging(), navigator.serviceWorker.ready]).then(function (a) {
       return a[0].getToken({ vapidKey: window.FIREBASE_VAPID, serviceWorkerRegistration: a[1] });
     }).then(function (token) {
-      var list = mine().slice(0, 12).map(function (m) { return { c: m.c, t1: m.t1, t2: m.t2 }; });
+      var list = watched().map(function (m) { return { c: m.c, t1: m.t1, t2: m.t2 }; });
       var key = token + JSON.stringify(list) + ls('gof_tok');
       if (key === sent) return;
       G('pushSave', [token, list, ls('gof_tok') || '', sessionStorage.getItem('gofhub_ak') || ''], function () {
@@ -30,6 +30,7 @@
       });
     }).catch(function (e) { console.error(e); if (tell) toast('⚠️ مقدرتش أفعّل الإشعارات'); });
   }
+  window.pushSync = function () { sync(); };
   window.pushOn = function () {
     if (!ready()) { toast('الإشعارات والتطبيق مقفول لسه محتاجة إعداد'); return; }
     sent = ''; sync(true);

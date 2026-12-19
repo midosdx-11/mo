@@ -4,7 +4,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>var Q=new URLSearchParams(location.search),CID=Q.get('c')||'main';if(Q.get('embed'))document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('embed')});</script>
 <script src="config.js"></script><script src="gas-bridge.js"></script>
-<style>body.embed .brand,body.embed #skb,body.embed #th{display:none!important}body.embed .top{justify-content:flex-end;margin-bottom:6px}body.embed{padding-top:6px!important}</style>
+<style>body.embed .brand,body.embed #skb,body.embed #th{display:none!important}body.embed .top{justify-content:flex-end;margin-bottom:6px}body.embed{padding-top:6px!important}*,*:before,*:after{font-family:'Rubik',sans-serif!important}
+</style>
 <base target="_top">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -749,7 +750,7 @@ $('bxl').onclick=function(){
 
 /* ===== مدخلات الليغ: ID + النوع (كلاسيك / هيد تو هيد) ===== */
 function closeCombos(){}
-function rf(k){var p=String(k||'').split(':');return{type:p[0]==='h2h'?'h2h':'classic',id:p[1]||''}}
+function rf(k){var p=String(k||'').split(':');return{type:p[0]==='h2h'?'h2h':'classic',id:p[1]||'',c:CID}}
 function getRef(i){
   var raw=$('lid'+i).value.trim(),type=document.querySelector('input[name=lt'+i+']:checked').value;
   var m=raw.match(/leagues\/(\d+)\/standings\/(c|h)/i);

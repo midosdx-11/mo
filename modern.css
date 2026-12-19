@@ -34,7 +34,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .ftop{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
 .ftop .seg{flex:1;display:flex}.ftop .seg button{flex:1}
 .ev{--k:var(--ac);max-width:620px;margin:0 auto 12px!important;border-radius:22px!important;overflow:hidden}
-.ev.goal{--k:#22c55e}.ev.assist{--k:#3b82f6}.ev.clean{--k:#14b8a6}.ev.bad{--k:#ef4444}.ev.yellow{--k:#eab308}.ev.bonus{--k:#a855f7}
+.ev.goal{--k:#22c55e}.ev.assist{--k:#3b82f6}.ev.clean{--k:#14b8a6}.ev.bad{--k:#ef4444}.ev.yellow{--k:#eab308}.ev.bonus{--k:#a855f7}.ev.sub{--k:#38bdf8}.ev.warn{--k:#f59e0b}
 .eh{display:flex;gap:10px;align-items:center}
 .eh .ic{width:38px;height:38px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;font-size:1.05rem;background:color-mix(in srgb,var(--k) 18%,transparent);border:1.5px solid var(--k)}
 .eh b{flex:1;min-width:0;font-weight:500;font-size:.86rem;line-height:1.7}

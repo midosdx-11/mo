@@ -22,10 +22,12 @@ function feedPoll() {
   feedBusy = true;
   var again = function (ms) { feedBusy = false; feedT = setTimeout(feedPoll, ms); };
   var list = watched();
-  G('liveFeed', [list.map(function (m) { return [m.t1, m.t2]; })], function (d) {
+  G('liveFeed', [list.map(function (m) { return [m.t1, m.t2, m.c || '']; })], function (d) {
     feedApply(d, list); again(d.playing ? 60000 : 300000);
   }, function () { again(120000); });
 }
+/* مفاتيح فريقين المقارنة في d.teams (ممكن تبقى ref@مسابقة لو للمسابقة كابتن مخصوص) */
+function pkOf(d, m, i) { return (d.pk && d.pk[i]) || [m.t1, m.t2]; }
 function feedApply(d, list) {
   var old = fGet('gof_snap2', null), feed = fGet('gof_feed', []), add = [], now = Date.now();
   if (old && old.gw !== d.gw) { old = null; feed = []; }
@@ -38,7 +40,7 @@ function feedApply(d, list) {
   if (old) Object.keys(d.st).forEach(function (id) {
     var a = old.st[id] || [0, 0], b = d.st[id], p = d.names[id];
     if (!p) return;
-    var owned = list.some(function (m) { return [m.t1, m.t2].some(function (r) { return d.teams[r] && d.teams[r].w[id]; }); });
+    var owned = list.some(function (m, i) { return pkOf(d, m, i).some(function (r) { return d.teams[r] && d.teams[r].w[id]; }); });
     var was = parse(a), is = parse(b), ev = [];
     KIND.forEach(function (label, k) {
       var x = was[k] || [0, 0], y = is[k] || [0, 0], dp = y[0] - x[0], n = y[1] - x[1];
@@ -50,8 +52,8 @@ function feedApply(d, list) {
     });
     if (!ev.length) return;
     var pts = b[0] - a[0], lines = [];
-    list.forEach(function (m) {
-      [m.t1, m.t2].forEach(function (r) {
+    list.forEach(function (m, i) {
+      pkOf(d, m, i).forEach(function (r) {
         var t = d.teams[r], w = t && t.w[id];
         var line = w && pts && t.name + ' ' + sign(pts * w) + ' (' + pts + '×' + w + ')';
         if (line && lines.indexOf(line) < 0) lines.push(line);
@@ -59,11 +61,12 @@ function feedApply(d, list) {
     });
     add.push({ ts: now, h: ev.join(' + ') + ' · ' + p[0], l: lines });
   });
-  var last = +ls('gof_scoreTs') || 0, ended = old && old.playing && !d.playing;
-  if (list.length && ((d.after30 && now - last >= 30 * 60000) || ended)) {
+  feedExtra(d, add, now);
+  var last = +ls('gof_scoreTs') || 0, ended = old && old.playing && !d.playing, done = !!(old && old.chk === 0 && d.chk === 1);
+  var mkRows = function () {
     var rows = [];
-    list.forEach(function (m) {
-      var x = d.teams[m.t1], y = d.teams[m.t2];
+    list.forEach(function (m, i) {
+      var k = pkOf(d, m, i), x = d.teams[k[0]], y = d.teams[k[1]];
       if (!x || !y) return;
       // النتيجة بس: كل فريق في سطر، وخط بين المقارنات
       if (rows.length) rows.push('──────────');
@@ -72,9 +75,18 @@ function feedApply(d, list) {
       rows.push((x.total > y.total ? '🟢 ' : '⚪ ') + x.name + ' : ' + x.total);
       rows.push((y.total > x.total ? '🟢 ' : '⚪ ') + y.name + ' : ' + y.total);
     });
+    return rows;
+  };
+  if (list.length && ((d.after30 && now - last >= 30 * 60000) || ended)) {
+    var rows = mkRows();
     if (rows.length) { add.push({ ts: now, h: ended ? '🏁 السكورات بعد الماتشات' : '📊 سكورات مقارناتي', l: rows, s: 1 }); ls('gof_scoreTs', now); }
   }
-  ls('gof_snap2', JSON.stringify({ gw: d.gw, st: d.st, playing: d.playing }));
+  // السكور النهائي بعد ما FPL تأكد كل حاجة (بونص، مجهود دفاعي، تصحيحات Opta)
+  if (list.length && done) {
+    var frows = mkRows();
+    if (frows.length) add.push({ ts: now, h: '✅ السكورات النهائية للجولة (بعد تعديلات Opta)', l: frows, s: 1 });
+  }
+  ls('gof_snap2', JSON.stringify({ gw: d.gw, st: d.st, playing: d.playing, chk: d.chk }));
   if (!add.length) return;
   ls('gof_feed', JSON.stringify(add.reverse().concat(feed).slice(0, 300)));
   var mineNews = add.filter(function (x) { return x.l.length; });
@@ -86,10 +98,60 @@ function feedApply(d, list) {
   }
   if (S.view === 'feed') drawFeed();
 }
+/* تبديلات تلقائية، كابتن غايب، لاعب دكة في ماتشه، ونزل من الدكة (من نفس بيانات الليف، من غير طلبات إضافية) */
+function feedExtra(d, add, now) {
+  var X = fGet('gof_xs', null), FRESH = 4 * 3600000;
+  if (!X || X.gw !== d.gw) X = { gw: d.gw, sn: {}, bn: {} };
+  var sn = X.sn, oldBn = X.bn || {}, bnNow = {}, groups = {}, order = [];
+  var sign = function (n) { return (n > 0 ? '+' : '') + n; };
+  var put = function (title, text) {
+    if (!groups[title]) { groups[title] = []; order.push(title); }
+    if (groups[title].indexOf(text) < 0) groups[title].push(text);
+  };
+  Object.keys(d.teams || {}).forEach(function (ref) {
+    var t = d.teams[ref];
+    if (!t) return;
+    // [رقم الخارج، اسمه، رقم الداخل، اسمه، المدير، النقط، وقت ماتش الخارج]
+    (t.sb || []).forEach(function (x) {
+      var k = 'sb|' + ref + '|' + x[0] + '|' + x[2] + '|' + x[4];
+      if (sn[k] || (x[6] && now - x[6] > FRESH)) return;
+      sn[k] = 1;
+      put('🔄 خروج: ' + x[1] + ' ❌ · دخول: ' + x[3] + ' ✅', t.name + ' ' + sign(x[5]) + ' (' + x[4] + ')');
+    });
+    (t.cv || []).forEach(function (x) {
+      var k = 'cv|' + ref + '|' + x[0] + '|' + x[2] + '|' + x[4];
+      if (sn[k] || (x[6] && now - x[6] > FRESH)) return;
+      sn[k] = 1;
+      put('👑 الكابتن ملعبش: ' + x[1] + ' ← ' + x[3], t.name + ' ' + sign(x[5]) + ' (' + x[4] + ')');
+    });
+    // [رقم اللاعب، اسمه، المدير، وقت بداية الماتش]
+    (t.bn || []).forEach(function (x) {
+      var k = ref + '|' + x[0] + '|' + x[2];
+      bnNow[k] = 1;
+      if (sn['bn|' + k]) return;
+      sn['bn|' + k] = 1;
+      put('⚠️ ' + x[1] + ' مش أساسي في ماتشه', t.name + ' · ' + x[2]);
+    });
+  });
+  // كان على الدكة ودلوقتي له دقايق = نزل من الدكة
+  Object.keys(oldBn).forEach(function (k) {
+    if (bnNow[k]) return;
+    var p = k.split('|'), ref = p[0], id = p[1], mgr = p.slice(2).join('|'), t = d.teams && d.teams[ref];
+    if (!t) { bnNow[k] = 1; return; }
+    if (!(d.st[id] && d.st[id][1] > 0) || sn['en|' + k]) return;
+    sn['en|' + k] = 1;
+    put((d.names[id] ? d.names[id][0] : 'لاعب') + ' نزل من الدكة 💀', t.name + ' · ' + mgr);
+  });
+  X.bn = bnNow;
+  var keys = Object.keys(sn);
+  if (keys.length > 800) { var keep = {}; keys.slice(-400).forEach(function (k) { keep[k] = 1; }); X.sn = keep; }
+  ls('gof_xs', JSON.stringify(X));
+  order.forEach(function (title) { add.push({ ts: now, h: title, l: groups[title] }); });
+}
 /* شكل كارت الحدث: اللون والأيقونة حسب نوعه */
 function evCard(x, i) {
   var h = String(x.h), kind = '', icon = '⚡';
-  [['🏁', '', '🏁'], ['📊', '', '📊'], ['🟥', 'bad', '🟥'], ['💔', 'bad', '💔'], ['❌', 'bad', '❌'], ['😬', 'bad', '😬'],
+  [['🏁', '', '🏁'], ['✅', '', '✅'], ['📊', '', '📊'], ['🔄', 'sub', '🔄'], ['👑', 'sub', '👑'], ['⚠️', 'warn', '⚠️'], ['💀', 'warn', '💀'], ['🟥', 'bad', '🟥'], ['💔', 'bad', '💔'], ['❌', 'bad', '❌'], ['😬', 'bad', '😬'],
     ['⚽', 'goal', '⚽'], ['🅰️', 'assist', '🅰️'], ['🧤', 'clean', '🧤'], ['🟨', 'yellow', '🟨'], ['⭐', 'bonus', '⭐']].some(function (k) {
     if (h.indexOf(k[0]) < 0) return false;
     kind = k[1]; icon = k[2]; return true;
