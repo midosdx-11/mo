@@ -41,7 +41,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .eh b{flex:1;min-width:0;font-weight:500;font-size:.86rem;line-height:1.7}
 .eh small{color:var(--mu);font-size:.68rem;white-space:nowrap}
 .ln{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);font-size:.82rem}
-.ln span{flex:1;min-width:0;line-height:1.6}.ln em{font-style:normal;color:var(--mu);font-size:.7rem}
+.ln span{flex:1;min-width:0;line-height:1.6}.ln small{display:block;color:var(--mu);font-size:.7rem}.ln em{font-style:normal;color:var(--mu);font-size:.7rem}
 .ln strong{direction:ltr;font-weight:600;min-width:42px;text-align:center;border-radius:99px;padding:2px 8px;background:rgba(34,197,94,.16);color:#16a34a}
 .ln strong.m{background:rgba(239,68,68,.16);color:#ef4444}
 .mt{margin-top:12px;border-radius:16px;background:var(--sf2);padding:8px 12px}
