@@ -29,25 +29,22 @@ function feedPoll() {
 /* مفاتيح فريقين المقارنة في d.teams (ممكن تبقى ref@مسابقة لو للمسابقة كابتن مخصوص) */
 function pkOf(d, m, i) { return (d.pk && d.pk[i]) || [m.t1, m.t2]; }
 /* الأسلحة: لكل مقارنة بنحسب الفرق بين الفريقين، والزيادة بتتكتب للفريق اللي عنده أكتر بس.
-   val(مفتاح الفريق) بترجع قيمة الفريق، وtext(الاسم، الفرق) بتكتب السطر. لو متساويين مفيش سطر */
+   val(مفتاح الفريق) بترجع قيمة الفريق، وtext(الاسم، الفرق) بتكتب السطر. لو متساويين مفيش سطر.
+   لو في أكتر من مقارنة بيتضاف بعد \n: ضد مين · أنهي مسابقة */
 function weaponLines(d, list, val, text) {
-  var out = [], cnt = {}, seen = {};
-  list.forEach(function (m, i) { // فريق داخل في كذا مقارنة: بنكتب ضد مين عشان الفرق بيختلف
-    var k = pkOf(d, m, i), id = k[0] + '|' + k[1];
-    if (seen[id]) return;
-    seen[id] = 1;
-    k.forEach(function (r) { cnt[r] = (cnt[r] || 0) + 1; });
-  });
+  var out = [], at = {}, multi = list.length > 1;
   list.forEach(function (m, i) {
-    var k = pkOf(d, m, i), x = d.teams[k[0]], y = d.teams[k[1]];
+    var k = pkOf(d, m, i), c = (S.cs || []).filter(function (q) { return String(q.id) === String(m.c); })[0], comp = c ? c.name : '';
+    var x = d.teams[k[0]], y = d.teams[k[1]];
     if (!x || !y) return; // فريق مجاش من السيرفر: منقدرش نحسب الفرق
     var a = val(k[0]), b = val(k[1]);
     if (a === b) return;
     var first = Math.abs(a) > Math.abs(b), me = first ? x : y, other = first ? y : x;
-    var line = text(me.name + (cnt[first ? k[0] : k[1]] > 1 ? ' ضد ' + other.name : ''), first ? a - b : b - a);
-    if (out.indexOf(line) < 0) out.push(line);
+    var main = text(me.name, first ? a - b : b - a), key = main + '|' + other.name;
+    if (!at[key]) { at[key] = { main: main, vs: other.name, cs: [] }; out.push(at[key]); }
+    if (comp && at[key].cs.indexOf(comp) < 0) at[key].cs.push(comp); // نفس المواجهة ونفس الفرق في كذا مسابقة: سطر واحد
   });
-  return out;
+  return out.map(function (o) { return o.main + (multi ? '\nضد ' + o.vs + (o.cs.length ? ' · ' + o.cs.join('، ') : '') : ''); });
 }
 function feedApply(d, list) {
   var old = fGet('gof_snap2', null), feed = fGet('gof_feed', []), add = [], now = Date.now();
@@ -114,7 +111,7 @@ function feedApply(d, list) {
   if (!add.length) return;
   ls('gof_feed', JSON.stringify(add.reverse().concat(feed).slice(0, 300)));
   // الفقاعات والإشعارات: السكورات + الأسلحة بس (زي "مقارناتي")
-  var mineNews = add.map(function (x) { return x.s ? x : { ts: x.ts, h: x.h, l: x.w || [] }; }).filter(function (x) { return x.l.length; });
+  var mineNews = add.map(function (x) { return x.s ? x : { ts: x.ts, h: x.h, l: (x.w || []).map(function (l) { return l.replace('\n', ' · '); }) }; }).filter(function (x) { return x.l.length; });
   // فقاعات من فوق لأي حد مش فاتح التايم لاين
   if (S.view !== 'feed') mineNews.slice(0, 3).forEach(bubble);
   if (mineNews.length && ls('gof_notif') === '1' && ls('gof_push') !== '1') { // لو السيرفر بيبعت، منكررش
@@ -206,9 +203,11 @@ function evCard(x, i, lines) {
     });
     if (open) body += '</div>';
   } else body = lines.map(function (l) {
+    var q = l.split('\n'), vs = q[1] ? '<small>' + E(q[1]) + '</small>' : ''; // ضد مين · أنهي مسابقة
+    l = q[0];
     var t = /^(.*) ([+-]?\d+) \((.*)\)$/.exec(l) || /^(.*) ([+-]\d+)$/.exec(l);
-    if (!t) return '<div class="ln"><span><bdi>' + E(l) + '</bdi></span></div>';
-    return '<div class="ln"><span><bdi>' + E(t[1]) + '</bdi>' + (t[3] ? ' <em><bdi dir="ltr">' + E(t[3]) + '</bdi></em>' : '') + '</span><strong class="' + (+t[2] < 0 ? 'm' : '') + '">' + t[2] + '</strong></div>';
+    if (!t) return '<div class="ln"><span><bdi>' + E(l) + '</bdi>' + vs + '</span></div>';
+    return '<div class="ln"><span><bdi>' + E(t[1]) + '</bdi>' + (t[3] ? ' <em><bdi dir="ltr">' + E(t[3]) + '</bdi></em>' : '') + vs + '</span><strong class="' + (+t[2] < 0 ? 'm' : '') + '">' + t[2] + '</strong></div>';
   }).join('');
   return '<div class="card ev ' + kind + '"><div class="eh"><span class="ic">' + icon + '</span><b>' + E(h) + '</b><small>' +
     new Date(x.ts).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) + '</small></div>' + body +
