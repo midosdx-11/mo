@@ -30,8 +30,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .cta>div{border-radius:28px}
 
 /* ===== التايم لاين ===== */
-#v-feed.view{padding-inline:12px}
-.ftop{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+#v-feed.view{padding:0 12px 16px}
+/* ثابت فوق مع السكرول */
+.ftop{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -12px 6px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ftop .seg{flex:1;display:flex}.ftop .seg button{flex:1}
 .ev{--k:var(--ac);max-width:620px;margin:0 auto 12px!important;border-radius:22px!important;overflow:hidden}
 .ev.goal{--k:#22c55e}.ev.assist{--k:#3b82f6}.ev.clean{--k:#14b8a6}.ev.bad{--k:#ef4444}.ev.yellow{--k:#eab308}.ev.bonus{--k:#a855f7}.ev.sub{--k:#38bdf8}.ev.warn{--k:#f59e0b}
