@@ -1,4 +1,4 @@
-const CACHE = 'gofhub-v30';
+const CACHE = 'gofhub-v32';
 const SHELL = ['./', './config.js', './modern.css', './push.js', './push-config.js', './gas-bridge.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -34,7 +34,9 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data.json().data || {}; } catch (err) {}
-  e.waitUntil(self.registration.showNotification(d.title || 'Game Of Fantasy', { body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar' }));
+  const o = { body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', dir: 'rtl', lang: 'ar' };
+  if (d.tag) { o.tag = d.tag; o.renotify = d.loud === '1'; } // نفس الـ tag = يتحدث مكانه
+  e.waitUntil(self.registration.showNotification(d.title || 'Game Of Fantasy', o));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
