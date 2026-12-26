@@ -28,6 +28,27 @@ function feedPoll() {
 }
 /* مفاتيح فريقين المقارنة في d.teams (ممكن تبقى ref@مسابقة لو للمسابقة كابتن مخصوص) */
 function pkOf(d, m, i) { return (d.pk && d.pk[i]) || [m.t1, m.t2]; }
+/* الأسلحة: لكل مقارنة بنحسب الفرق بين الفريقين، والزيادة بتتكتب للفريق اللي عنده أكتر بس.
+   val(مفتاح الفريق) بترجع قيمة الفريق، وtext(الاسم، الفرق) بتكتب السطر. لو متساويين مفيش سطر */
+function weaponLines(d, list, val, text) {
+  var out = [], cnt = {}, seen = {};
+  list.forEach(function (m, i) { // فريق داخل في كذا مقارنة: بنكتب ضد مين عشان الفرق بيختلف
+    var k = pkOf(d, m, i), id = k[0] + '|' + k[1];
+    if (seen[id]) return;
+    seen[id] = 1;
+    k.forEach(function (r) { cnt[r] = (cnt[r] || 0) + 1; });
+  });
+  list.forEach(function (m, i) {
+    var k = pkOf(d, m, i), x = d.teams[k[0]], y = d.teams[k[1]];
+    if (!x || !y) return; // فريق مجاش من السيرفر: منقدرش نحسب الفرق
+    var a = val(k[0]), b = val(k[1]);
+    if (a === b) return;
+    var first = Math.abs(a) > Math.abs(b), me = first ? x : y, other = first ? y : x;
+    var line = text(me.name + (cnt[first ? k[0] : k[1]] > 1 ? ' ضد ' + other.name : ''), first ? a - b : b - a);
+    if (out.indexOf(line) < 0) out.push(line);
+  });
+  return out;
+}
 function feedApply(d, list) {
   var old = fGet('gof_snap2', null), feed = fGet('gof_feed', []), add = [], now = Date.now();
   if (old && old.gw !== d.gw) { old = null; feed = []; }
@@ -59,9 +80,12 @@ function feedApply(d, list) {
         if (line && lines.indexOf(line) < 0) lines.push(line);
       });
     });
-    add.push({ ts: now, h: ev.join(' + ') + ' · ' + p[0], l: lines });
+    var wl = !pts ? [] : weaponLines(d, list, function (r) { return d.teams[r].w[id] || 0; }, function (name, n) {
+      return name + ' ' + sign(pts * n) + ' (' + pts + '×' + n + ')';
+    });
+    add.push({ ts: now, h: ev.join(' + ') + ' · ' + p[0], l: lines, w: wl });
   });
-  feedExtra(d, add, now);
+  feedExtra(d, add, now, list);
   var last = +ls('gof_scoreTs') || 0, ended = old && old.playing && !d.playing, done = !!(old && old.chk === 0 && d.chk === 1);
   var mkRows = function () {
     var rows = [];
@@ -89,7 +113,8 @@ function feedApply(d, list) {
   ls('gof_snap2', JSON.stringify({ gw: d.gw, st: d.st, playing: d.playing, chk: d.chk }));
   if (!add.length) return;
   ls('gof_feed', JSON.stringify(add.reverse().concat(feed).slice(0, 300)));
-  var mineNews = add.filter(function (x) { return x.l.length; });
+  // الفقاعات والإشعارات: السكورات + الأسلحة بس (زي "مقارناتي")
+  var mineNews = add.map(function (x) { return x.s ? x : { ts: x.ts, h: x.h, l: x.w || [] }; }).filter(function (x) { return x.l.length; });
   // فقاعات من فوق لأي حد مش فاتح التايم لاين
   if (S.view !== 'feed') mineNews.slice(0, 3).forEach(bubble);
   if (mineNews.length && ls('gof_notif') === '1' && ls('gof_push') !== '1') { // لو السيرفر بيبعت، منكررش
@@ -99,14 +124,29 @@ function feedApply(d, list) {
   if (S.view === 'feed') drawFeed();
 }
 /* تبديلات تلقائية، كابتن غايب، لاعب دكة في ماتشه، ونزل من الدكة (من نفس بيانات الليف، من غير طلبات إضافية) */
-function feedExtra(d, add, now) {
+function feedExtra(d, add, now, list) {
   var X = fGet('gof_xs', null), FRESH = 4 * 3600000;
   if (!X || X.gw !== d.gw) X = { gw: d.gw, sn: {}, bn: {} };
   var sn = X.sn, oldBn = X.bn || {}, bnNow = {}, groups = {}, order = [];
   var sign = function (n) { return (n > 0 ? '+' : '') + n; };
-  var put = function (title, text) {
-    if (!groups[title]) { groups[title] = []; order.push(title); }
+  var wOf = {}; // سطور "مقارناتي" لكل عنوان: الفرق بين الفريقين بس
+  var put = function (title, text, wl) {
+    if (!groups[title]) { groups[title] = []; order.push(title); wOf[title] = wl(); }
     if (groups[title].indexOf(text) < 0) groups[title].push(text);
+  };
+  // تبديل/فايس: مجموع نقط نفس التبديلة عند كل فريق
+  var byPts = function (key, x) {
+    return function () {
+      return weaponLines(d, list, function (r) {
+        return (d.teams[r][key] || []).reduce(function (s, z) { return s + (z[0] === x[0] && z[2] === x[2] ? z[5] : 0); }, 0);
+      }, function (name, n) { return name + ' ' + sign(n); });
+    };
+  };
+  // دكة: وزن اللاعب عند كل فريق
+  var byW = function (id) {
+    return function () {
+      return weaponLines(d, list, function (r) { return d.teams[r].w[id] || 0; }, function (name, n) { return name + ' · ×' + n; });
+    };
   };
   Object.keys(d.teams || {}).forEach(function (ref) {
     var t = d.teams[ref];
@@ -116,13 +156,13 @@ function feedExtra(d, add, now) {
       var k = 'sb|' + ref + '|' + x[0] + '|' + x[2] + '|' + x[4];
       if (sn[k] || (x[6] && now - x[6] > FRESH)) return;
       sn[k] = 1;
-      put('🔄 خروج: ' + x[1] + ' ❌ · دخول: ' + x[3] + ' ✅', t.name + ' ' + sign(x[5]) + ' (' + x[4] + ')');
+      put('🔄 خروج: ' + x[1] + ' ❌ · دخول: ' + x[3] + ' ✅', t.name + ' ' + sign(x[5]) + ' (' + x[4] + ')', byPts('sb', x));
     });
     (t.cv || []).forEach(function (x) {
       var k = 'cv|' + ref + '|' + x[0] + '|' + x[2] + '|' + x[4];
       if (sn[k] || (x[6] && now - x[6] > FRESH)) return;
       sn[k] = 1;
-      put('👑 الكابتن ملعبش: ' + x[1] + ' ← ' + x[3], t.name + ' ' + sign(x[5]) + ' (' + x[4] + ')');
+      put('👑 الكابتن ملعبش: ' + x[1] + ' ← ' + x[3], t.name + ' ' + sign(x[5]) + ' (' + x[4] + ')', byPts('cv', x));
     });
     // [رقم اللاعب، اسمه، المدير، وقت بداية الماتش]
     (t.bn || []).forEach(function (x) {
@@ -130,7 +170,7 @@ function feedExtra(d, add, now) {
       bnNow[k] = 1;
       if (sn['bn|' + k]) return;
       sn['bn|' + k] = 1;
-      put('⚠️ ' + x[1] + ' مش أساسي في ماتشه', t.name + ' · ' + x[2]);
+      put('⚠️ ' + x[1] + ' مش أساسي في ماتشه', t.name + ' · ' + x[2], byW(x[0]));
     });
   });
   // كان على الدكة ودلوقتي له دقايق = نزل من الدكة
@@ -140,16 +180,16 @@ function feedExtra(d, add, now) {
     if (!t) { bnNow[k] = 1; return; }
     if (!(d.st[id] && d.st[id][1] > 0) || sn['en|' + k]) return;
     sn['en|' + k] = 1;
-    put((d.names[id] ? d.names[id][0] : 'لاعب') + ' نزل من الدكة 💀', t.name + ' · ' + mgr);
+    put((d.names[id] ? d.names[id][0] : 'لاعب') + ' نزل من الدكة 💀', t.name + ' · ' + mgr, byW(id));
   });
   X.bn = bnNow;
   var keys = Object.keys(sn);
   if (keys.length > 800) { var keep = {}; keys.slice(-400).forEach(function (k) { keep[k] = 1; }); X.sn = keep; }
   ls('gof_xs', JSON.stringify(X));
-  order.forEach(function (title) { add.push({ ts: now, h: title, l: groups[title] }); });
+  order.forEach(function (title) { add.push({ ts: now, h: title, l: groups[title], w: wOf[title] }); });
 }
 /* شكل كارت الحدث: اللون والأيقونة حسب نوعه */
-function evCard(x, i) {
+function evCard(x, i, lines) {
   var h = String(x.h), kind = '', icon = '⚡';
   [['🏁', '', '🏁'], ['✅', '', '✅'], ['📊', '', '📊'], ['🔄', 'sub', '🔄'], ['👑', 'sub', '👑'], ['⚠️', 'warn', '⚠️'], ['💀', 'warn', '💀'], ['🟥', 'bad', '🟥'], ['💔', 'bad', '💔'], ['❌', 'bad', '❌'], ['😬', 'bad', '😬'],
     ['⚽', 'goal', '⚽'], ['🅰️', 'assist', '🅰️'], ['🧤', 'clean', '🧤'], ['🟨', 'yellow', '🟨'], ['⭐', 'bonus', '⭐']].some(function (k) {
@@ -165,10 +205,10 @@ function evCard(x, i) {
       else if (t) body += '<div class="tr' + (t[1] === '🟢' ? ' w' : '') + '"><bdi>' + E(t[2]) + '</bdi><b>' + t[3] + '</b></div>';
     });
     if (open) body += '</div>';
-  } else body = x.l.map(function (l) {
-    var t = /^(.*) ([+-]?\d+) \((.*)\)$/.exec(l);
+  } else body = lines.map(function (l) {
+    var t = /^(.*) ([+-]?\d+) \((.*)\)$/.exec(l) || /^(.*) ([+-]\d+)$/.exec(l);
     if (!t) return '<div class="ln"><span><bdi>' + E(l) + '</bdi></span></div>';
-    return '<div class="ln"><span><bdi>' + E(t[1]) + '</bdi> <em><bdi dir="ltr">' + E(t[3]) + '</bdi></em></span><strong class="' + (+t[2] < 0 ? 'm' : '') + '">' + t[2] + '</strong></div>';
+    return '<div class="ln"><span><bdi>' + E(t[1]) + '</bdi>' + (t[3] ? ' <em><bdi dir="ltr">' + E(t[3]) + '</bdi></em>' : '') + '</span><strong class="' + (+t[2] < 0 ? 'm' : '') + '">' + t[2] + '</strong></div>';
   }).join('');
   return '<div class="card ev ' + kind + '"><div class="eh"><span class="ic">' + icon + '</span><b>' + E(h) + '</b><small>' +
     new Date(x.ts).toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }) + '</small></div>' + body +
@@ -180,13 +220,16 @@ function drawFeed() {
   var tabs = '<div class="seg">' + [['0', 'الكل'], ['1', '⭐ مقارناتي']].map(function (t) {
     return '<button class="' + ((t[0] === '1') === onlyMine ? 'on' : '') + '" data-ft="' + t[0] + '">' + t[1] + '</button>';
   }).join('') + '</div>';
-  var any = f.some(function (x) { return !onlyMine || x.l.length; });
+  // الكل: كل حاجة زي ما هي. مقارناتي: السكورات + أحداث الأسلحة بس
+  var linesOf = function (x) { return onlyMine && !x.s ? x.w || [] : x.l; };
+  var any = f.some(function (x) { return !onlyMine || linesOf(x).length; });
   var last = $('v-feed').querySelector('.card:last-child');
   var follow = !last || last.getBoundingClientRect().top < innerHeight; // لو بيقرا حاجة قديمة منسحبوش لتحت
   $('v-feed').innerHTML = '<div class="ftop">' + tabs + '<button class="btn' + (on ? ' g' : '') + '" id="fn">' + (on ? '🔕 وقف الإشعارات' : '🔔 فعّل الإشعارات') + '</button></div>' +
     (any ? f.map(function (x, i) {
-      if (onlyMine && !x.l.length) return '';
-      return evCard(x, i);
+      var ln = linesOf(x);
+      if (onlyMine && !ln.length) return '';
+      return evCard(x, i, ln);
     }).reverse().join('') : '<div class="emp">لسه مفيش أحداث.<br>هتظهر هنا أول ما يحصل حاجة في الماتشات.</div>');
   var end = $('v-feed').querySelector('.card:last-child');
   if (end && follow) setTimeout(function () { end.scrollIntoView({ block: 'end' }); }, 30);
