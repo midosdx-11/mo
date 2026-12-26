@@ -21,7 +21,7 @@
     Promise.all([messaging(), navigator.serviceWorker.ready]).then(function (a) {
       return a[0].getToken({ vapidKey: window.FIREBASE_VAPID, serviceWorkerRegistration: a[1] });
     }).then(function (token) {
-      var list = watched().map(function (m) { return { c: m.c, t1: m.t1, t2: m.t2 }; });
+      var list = watched().map(function (m) { return { c: m.c, t1: m.t1, t2: m.t2, me: meSide(m) }; });
       var key = token + JSON.stringify(list) + ls('gof_tok');
       if (key === sent) return;
       G('pushSave', [token, list, ls('gof_tok') || '', sessionStorage.getItem('gofhub_ak') || ''], function () {
