@@ -191,7 +191,7 @@ function home(){
   S.cs.map(function(c){return '<div class="card tm" data-c="'+E(c.id)+'" onclick="openC(this.dataset.c)"><span class="av" style="background:'+hue(c.name)+';width:42px;height:42px;font-size:1rem">'+E(c.name.charAt(0))+pic(c)+'</span><div><div class="n">'+E(c.name)+'</div><div class="m">'+c.teams+' ليغ مسجل</div></div></div>'}).join('')+'</div>'+(S.cs.length?'':'<div class="emp">لسه مفيش مسابقات.<br>اضغط «إضافة مسابقة» من القائمة وابدأ.</div>');
 }
 $('addc').onclick=function(){
-  var n=prompt('اسم المسابقة الجديدة (مثال: Game Of Fantasy ):');if(!n||!n.trim())return;
+  var n=prompt('Game of fantasy');if(!n||!n.trim())return;
   G('hubAddContest',[n],function(r){S.cs=r.list;ls('gofhub_cs',JSON.stringify(S.cs));toast('✅ تمت الإضافة');openC(r.id)});
 };
 function openC(id){
@@ -239,12 +239,14 @@ function cta(){
 $('ctac').onclick=function(){S.sel=[];names()};
 $('ctag').onclick=function(){var a=S.sel.slice();S.sel=[];tab('cmp');send(S.cur,{type:'cmp',t1:a[0],t2:a[1]})};
 /* مقارناتي */
+function meBtn(ref,n){var on=meRefs().indexOf(ref)>-1;return '<button class="mebt'+(on?' on':'')+'" data-me="'+E(ref)+'" aria-pressed="'+on+'" title="ده فريقي"><i>'+(on?'★':'☆')+'</i> <bdi>'+E(n||ref)+'</bdi></button>'}
 function drawMine(){
   var l=mine(),bl=bells(),nb=l.filter(function(m){return bl.indexOf(m.id)>-1}).length;
-  $('v-mine').innerHTML=l.length?'<div class="bh">'+(nb?'🔔 الإشعارات للمقارنات المتعلّمة بس ('+nb+' من 12)':'دوس 🔕 على المقارنات اللي عايز إشعاراتها. من غير اختيار بتجيلك آخر 12')+'</div><div class="grid">'+l.map(function(m,i){return '<div class="card"><div class="m" style="color:var(--mu);font-size:.72rem;margin-bottom:6px">'+E(cName(m.c))+' · '+new Date(m.ts).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'</div><div class="n" style="font-weight:500;line-height:1.8;margin-bottom:10px"><bdi>'+E(m.n1||m.t1)+'</bdi> × <bdi>'+E(m.n2||m.t2)+'</bdi></div><div style="display:flex;gap:8px"><button class="btn" data-o="'+i+'">فتح</button><button class="btn g" data-d="'+i+'">حذف</button><button class="btn'+(bl.indexOf(m.id)>-1?'':' g')+'" data-b="'+i+'" title="إشعارات المقارنة دي">'+(bl.indexOf(m.id)>-1?'🔔':'🔕')+'</button></div></div>'}).join('')+'</div>':'<div class="emp">لسه مفيش مقارنات.<br>أي مقارنة هتفتحها في أي مسابقة هتتجمع هنا ⭐</div>';
+  $('v-mine').innerHTML=l.length?'<div class="bh">'+(nb?'🔔 الإشعارات للمقارنات المتعلّمة بس ('+nb+' من 12)':'دوس 🔕 على المقارنات اللي عايز إشعاراتها. من غير اختيار بتجيلك آخر 12')+(l.some(meSide)?'':'<br>☆ علّم على فريقك مرة واحدة، والإشعارات هتقولك ليك ولا عليك')+'</div><div class="grid">'+l.map(function(m,i){return '<div class="card"><div class="m" style="color:var(--mu);font-size:.72rem;margin-bottom:6px">'+E(cName(m.c))+' · '+new Date(m.ts).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'</div><div class="n" style="font-weight:500;line-height:1.8;margin-bottom:10px">'+meBtn(m.t1,m.n1)+' × '+meBtn(m.t2,m.n2)+'</div><div style="display:flex;gap:8px"><button class="btn" data-o="'+i+'">فتح</button><button class="btn g" data-d="'+i+'">حذف</button><button class="btn'+(bl.indexOf(m.id)>-1?'':' g')+'" data-b="'+i+'" title="إشعارات المقارنة دي">'+(bl.indexOf(m.id)>-1?'🔔':'🔕')+'</button></div></div>'}).join('')+'</div>':'<div class="emp">لسه مفيش مقارنات.<br>أي مقارنة هتفتحها في أي مسابقة هتتجمع هنا ⭐</div>';
 }
 $('v-mine').onclick=function(e){
   var l=mine(),o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]'),bb=e.target.closest('[data-b]');
+  var me=e.target.closest('[data-me]');if(me){meToggle(me.dataset.me);drawMine();return}
   if(bb){bellToggle(l[+bb.dataset.b].id);drawMine();return}
   if(o){if(!needProf(function(){show('mine')}))return;var m=l[+o.dataset.o];if(!S.cs.some(function(c){return c.id===m.c})){toast('المسابقة دي اتشالت');return}openC(m.c);send(m.c,{type:'cmp',t1:m.t1,t2:m.t2})}
   if(d){l.splice(+d.dataset.d,1);ls('gofhub_mine',JSON.stringify(l));drawMine();side();if(window.pushSync)pushSync()}
