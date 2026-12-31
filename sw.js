@@ -1,4 +1,4 @@
-const CACHE = 'gofhub-v32';
+const CACHE = 'gofhub-v33';
 const SHELL = ['./', './config.js', './modern.css', './push.js', './push-config.js', './gas-bridge.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
