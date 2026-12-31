@@ -128,7 +128,11 @@ function weaponLines(d, list, val, text) {
 }
 function feedApply(d, list) {
   var old = fGet('gof_snap2', null), feed = fGet('gof_feed', []), add = [], now = Date.now();
-  if (old && old.gw !== d.gw) { old = null; feed = []; }
+  if (old && old.gw !== d.gw) old = null;
+  // كل حدث عليه رقم جولته (g): أي حاجة من جولة تانية بتتمسح فوراً، حتى لو لسه مفيش أحداث جديدة
+  var had = feed.length;
+  feed = feed.filter(function (x) { return x.g === d.gw; });
+  if (feed.length !== had) { ls('gof_feed', JSON.stringify(feed)); if (S.view === 'feed') drawFeed(); }
   // نفس ترتيب TYPES في Feed.gs
   var KIND = ['⏱️ نقط المشاركة', '⚽ جول', '🅰️ أسيست', '🧤 كلين شيت', '🥅 أهداف مستقبلة', '😬 جول في نفسه', '🧱 صد بلنتي',
     '❌ ضيع بلنتي', '🟨 إنذار', '🟥 طرد', '✋ تصديات', '⭐ بونص', '🛡️ مجهود دفاعي'];
@@ -195,6 +199,7 @@ function feedApply(d, list) {
   }
   ls('gof_snap2', JSON.stringify({ gw: d.gw, st: d.st, playing: d.playing, chk: d.chk }));
   if (!add.length) return;
+  add.forEach(function (x) { x.g = d.gw; });
   ls('gof_feed', JSON.stringify(add.reverse().concat(feed).slice(0, 300)));
   // الفقاعات والإشعارات: أحداث المرة دي كلها في واحد، والسكورات في واحد
   items.forEach(function (x) { x.rows = noteRows(ps, x.val); });
